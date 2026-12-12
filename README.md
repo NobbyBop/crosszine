@@ -14,7 +14,7 @@ a printer, and a stapler/folder.
 ```
 puzzles/<N>/puzzle.json/.txt   extracted puzzle data (grid, clues, answers)
 scraper/                       data acquisition (Node app, see scraper/README.md)
-webapp/                        (planned) the printable pocket-crossword webapp
+webapp/                        printable prototype + saved layout manifest (`layout.json`)
 ```
 
 ## Status
@@ -25,10 +25,23 @@ webapp/                        (planned) the printable pocket-crossword webapp
   for how to run/pilot a scrape.
 - [ ] **Puzzle store** — bulk extraction into `puzzles/<N>/`
   (resume-safe; samples 7–9 included as fixtures).
-- [ ] **Webapp** — browse/pick puzzles and render pocket-sized printables.
-- [ ] **Print/zine layout** — page sizes, margins, folding/imposition for
-  mini zines; clue lists sized to fit small pages, answers optionally
-  relegated to a back page / separate key.
+- [x] **Saved print layout** — `webapp/layout.json` defines the two-sided,
+  eight-puzzle imposition; the prototype renders puzzles 1–8 using it.
+- [ ] **Polished webapp** — choose a puzzle range or generate a random set, then
+  render it using the saved imposition. See `webapp/`.
+- [ ] **Print/zine layout** — validate folding/imposition and clue readability
+  on paper; add puzzle selection and answer-key options.
+
+## Run the printable prototype
+
+Serve the repository root so the page can load puzzle JSON files:
+
+```sh
+python -m http.server
+```
+
+Open <http://localhost:8000/webapp/> and use **Print both sides**. Print on US
+Letter portrait, duplex, flip on the long edge, at 100% scale.
 
 ## Data format
 

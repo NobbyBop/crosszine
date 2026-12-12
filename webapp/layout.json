@@ -1,0 +1,35 @@
+{
+  "id": "two-sided-eight-puzzle-v1",
+  "description": "Two-sided Letter sheet; 4 puzzles per side, each with a grid page and a clue page.",
+  "sheet": {
+    "widthInches": 8.5,
+    "heightInches": 11,
+    "rows": 4,
+    "columns": 2,
+    "duplexFlip": "long-edge"
+  },
+  "puzzlesPerSheet": 8,
+  "rotationByColumn": ["clockwise", "counterclockwise"],
+  "sides": [
+    {
+      "id": "front",
+      "label": "Front",
+      "panels": [
+        [{ "slot": 1, "part": "grid" }, { "slot": 4, "part": "clues" }],
+        [{ "slot": 1, "part": "clues" }, { "slot": 4, "part": "grid" }],
+        [{ "slot": 2, "part": "grid" }, { "slot": 3, "part": "clues" }],
+        [{ "slot": 2, "part": "clues" }, { "slot": 3, "part": "grid" }]
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "panels": [
+        [{ "slot": 5, "part": "grid" }, { "slot": 8, "part": "clues" }],
+        [{ "slot": 5, "part": "clues" }, { "slot": 8, "part": "grid" }],
+        [{ "slot": 6, "part": "grid" }, { "slot": 7, "part": "clues" }],
+        [{ "slot": 6, "part": "clues" }, { "slot": 7, "part": "grid" }]
+      ]
+    }
+  ]
+}

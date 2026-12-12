@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pocket Crossword Zine</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 10pt Arial, sans-serif; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; }
+    .toolbar h1 { margin: 8px 0 2px; font-size: 14pt; }
+    .toolbar p { margin: 0 0 8px; }
+    .status { margin: 4px 0; }
+    .print-side { width: min(100%, 8.5in); margin: 0 auto 20pt; }
+    .side-title { margin: 0 0 4pt; font-size: 10pt; }
+    .sheet {
+      width: 100%;
+      aspect-ratio: 8.5 / 11;
+      display: grid;
+      grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    }
+    .panel { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .page {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 64.7059%; height: 154.5455%;
+      padding: 4.5%;
+      display: flex; flex-direction: column;
+      transform-origin: center;
+    }
+    .clockwise .page { transform: translate(-50%, -50%) rotate(90deg); }
+    .counterclockwise .page { transform: translate(-50%, -50%) rotate(-90deg); }
+    .page-head { display: flex; justify-content: space-between; gap: 5pt; padding-bottom: 3pt; border-bottom: .5pt solid; }
+    .page-head h2 { margin: 0; font: bold 10pt Arial, sans-serif; }
+    .page-head span { font-size: 7pt; white-space: nowrap; }
+    .grid-wrap { flex: 1; display: flex; justify-content: center; align-items: center; margin: 4pt 0; }
+    .crossword-grid { width: min(100%, 2.45in); aspect-ratio: 1; display: grid; border: .7pt solid; }
+    .cell { position: relative; min-width: 0; min-height: 0; border-right: .4pt solid; border-bottom: .4pt solid; }
+    .cell.black { background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cell-number { position: absolute; top: 0; left: .7pt; font: 5.5pt/1 Arial, sans-serif; }
+    .clue-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5pt; margin-top: 5pt; }
+    .clue-section { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .clue-heading { margin: 0 0 3pt; font: bold 7.5pt Arial, sans-serif; }
+    .clue-list { flex: 1; min-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
+    .clue-list li {
+      display: grid; grid-template-columns: 7pt auto 1fr; gap: 2pt;
+      align-items: start; font-size: var(--clue-size, 8pt); line-height: 1.05;
+      break-inside: avoid;
+    }
+    .clue-check { appearance: none; width: 6.5pt; height: 6.5pt; margin: 0; border: .6pt solid; }
+    .clue-check:checked { background: #000; }
+    .clue-num { font-weight: bold; }
+    .print-layout .print-side { width: 8.5in; height: 11in; margin: 0; }
+    .print-layout .side-title { display: none; }
+    .print-layout .sheet { width: 100%; height: 100%; aspect-ratio: auto; }
+    .print-layout .toolbar, .print-layout .status { display: none; }
+    @media print {
+      @page { size: letter portrait; margin: 0; }
+      body { margin: 0; }
+      .toolbar, .status { display: none; }
+      .print-side { width: 8.5in; height: 11in; margin: 0; }
+      .side-title { display: none; }
+      .sheet { width: 100%; height: 100%; aspect-ratio: auto; }
+      .print-side:not(:last-child) { break-after: page; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div>
+      <h1>Pocket Crossword Zine</h1>
+      <p>Two-sided sheet: puzzles 1–4 on the front, 5–8 on the back. Print duplex, flip on the long edge.</p>
+    </div>
+    <button type="button" onclick="window.print()">Print both sides</button>
+  </header>
+  <p class="status" id="status" role="status">Loading puzzles 1–8…</p>
+  <main id="print-sides" aria-label="Two-sided, eight-puzzle print layout"></main>
+
+  <script>
+    const status = document.getElementById('status');
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function numberGrid(rows) {
+      const numbers = new Map();
+      let number = 0;
+      for (let r = 0; r < rows.length; r++) {
+        for (let c = 0; c < rows[r].length; c++) {
+          if (rows[r][c] === '#') continue;
+          const startsAcross = c === 0 || rows[r][c - 1] === '#';
+          const startsDown = r === 0 || rows[r - 1][c] === '#';
+          if (startsAcross || startsDown) numbers.set(`${r},${c}`, ++number);
+        }
+      }
+      return numbers;
+    }
+
+    function renderGrid(rows) {
+      const numbers = numberGrid(rows);
+      const grid = makeElement('div', 'crossword-grid');
+      grid.style.gridTemplateColumns = `repeat(${rows[0].length}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${rows.length}, minmax(0, 1fr))`;
+      grid.setAttribute('role', 'img');
+      grid.setAttribute('aria-label', `${rows.length} by ${rows[0].length} blank crossword grid`);
+      rows.forEach((row, r) => {
+        [...row].forEach((value, c) => {
+          const cell = makeElement('div', `cell${value === '#' ? ' black' : ''}`);
+          if (value !== '#') {
+            const cellNumber = numbers.get(`${r},${c}`);
+            if (cellNumber) cell.append(makeElement('span', 'cell-number', cellNumber));
+          }
+          grid.append(cell);
+        });
+      });
+      return grid;
+    }
+
+    function renderClues(clues, direction) {
+      const list = makeElement('ul', 'clue-list');
+      clues.forEach(({ num, clue }) => {
+        const item = makeElement('li');
+        const checkbox = makeElement('input', 'clue-check');
+        checkbox.type = 'checkbox';
+        checkbox.setAttribute('aria-label', `Mark ${direction} clue ${num} complete`);
+        item.append(checkbox);
+        item.append(makeElement('span', 'clue-num', `${num}.`));
+        item.append(makeElement('span', '', clue));
+        list.append(item);
+      });
+      return list;
+    }
+
+    function fitClueFontSizes() {
+      document.querySelectorAll('.clue-section').forEach(section => {
+        const list = section.querySelector('.clue-list');
+        for (let size = 12; size >= 6; size -= 0.25) {
+          section.style.setProperty('--clue-size', `${size}pt`);
+          if (list.scrollHeight <= list.clientHeight + 1) break;
+        }
+      });
+    }
+
+    function renderPanel(panel, puzzle) {
+      const isGrid = panel.dataset.part === 'grid';
+      const page = makeElement('div', 'page');
+
+      if (isGrid) {
+        const heading = makeElement('header', 'page-head');
+        heading.append(makeElement('h2', '', `Crossword ${puzzle.puzzle}`));
+        heading.append(makeElement('span', '', 'Grid'));
+        page.append(heading);
+        const gridWrap = makeElement('div', 'grid-wrap');
+        gridWrap.append(renderGrid(puzzle.grid));
+        page.append(gridWrap);
+      } else {
+        const columns = makeElement('div', 'clue-columns');
+        for (const [direction, clues] of [['Across', puzzle.across], ['Down', puzzle.down]]) {
+          const section = makeElement('section', 'clue-section');
+          section.append(makeElement('h3', 'clue-heading', direction));
+          section.append(renderClues(clues, direction));
+          columns.append(section);
+        }
+        page.append(columns);
+      }
+      panel.append(page);
+    }
+
+    // The future picker can replace this ordered set; layout.json maps its eight slots to panels.
+    const selectedPuzzleIds = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    function buildPrintSides(layout, puzzleIds) {
+      const root = document.getElementById('print-sides');
+      for (const sideLayout of layout.sides) {
+        const side = makeElement('section', 'print-side');
+        const firstSlot = sideLayout.id === 'front' ? 1 : 5;
+        const sidePuzzleIds = puzzleIds.slice(firstSlot - 1, firstSlot + 3);
+        side.append(makeElement('h2', 'side-title', `${sideLayout.label} — puzzles ${sidePuzzleIds.join(', ')}`));
+        const sheet = makeElement('div', 'sheet');
+        sideLayout.panels.forEach(row => {
+          row.forEach((cell, columnIndex) => {
+            const puzzleId = puzzleIds[cell.slot - 1];
+            const rotation = layout.rotationByColumn[columnIndex];
+            const panel = makeElement('section', `panel ${rotation}`);
+            panel.dataset.puzzle = puzzleId;
+            panel.dataset.part = cell.part;
+            panel.dataset.slot = cell.slot;
+            panel.setAttribute('aria-label', `Crossword ${puzzleId} ${cell.part}`);
+            sheet.append(panel);
+          });
+        });
+        side.append(sheet);
+        root.append(side);
+      }
+    }
+
+    async function loadPuzzles() {
+      try {
+        const layoutResponse = await fetch('layout.json');
+        if (!layoutResponse.ok) throw new Error(`Could not load layout (${layoutResponse.status})`);
+        const layout = await layoutResponse.json();
+        if (selectedPuzzleIds.length !== layout.puzzlesPerSheet) {
+          throw new Error(`Layout requires ${layout.puzzlesPerSheet} puzzles`);
+        }
+        buildPrintSides(layout, selectedPuzzleIds);
+        const ids = selectedPuzzleIds;
+        const puzzles = await Promise.all(ids.map(async id => {
+          const response = await fetch(`../puzzles/${id}/puzzle.json`);
+          if (!response.ok) throw new Error(`Could not load puzzle ${id} (${response.status})`);
+          return response.json();
+        }));
+        const byId = new Map(puzzles.map(puzzle => [String(puzzle.puzzle), puzzle]));
+        document.querySelectorAll('.panel[data-puzzle]').forEach(panel => {
+          const puzzle = byId.get(panel.dataset.puzzle);
+          if (puzzle) renderPanel(panel, puzzle);
+        });
+        fitClueFontSizes();
+        status.remove();
+      } catch (error) {
+        status.textContent = `${error.message}. Open this page from a local web server at the project root (for example: python -m http.server), then print.`;
+      }
+    }
+
+    window.addEventListener('beforeprint', () => {
+      document.body.classList.add('print-layout');
+      fitClueFontSizes();
+    });
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-layout');
+      fitClueFontSizes();
+    });
+    window.addEventListener('resize', fitClueFontSizes);
+
+    loadPuzzles();
+  </script>
+</body>
+</html>
