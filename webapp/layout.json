@@ -6,7 +6,8 @@
     "heightInches": 11,
     "rows": 4,
     "columns": 2,
-    "duplexFlip": "long-edge"
+    "duplexFlip": "long-edge",
+    "safeMarginInches": 0.1
   },
   "puzzlesPerSheet": 8,
   "rotationByColumn": ["clockwise", "counterclockwise"],

@@ -1,0 +1,32 @@
+{
+  "id": "two-crosswords-per-side-v1",
+  "description": "Two complete crosswords per side, folded at the center so each puzzle page points toward the fold.",
+  "layoutType": "full-puzzle-pages",
+  "sheet": {
+    "widthInches": 8.5,
+    "heightInches": 11,
+    "duplexFlip": "long-edge",
+    "safeMarginInches": 0.1,
+    "fold": "horizontal-center"
+  },
+  "puzzlesPerSheet": 4,
+  "puzzlesPerSide": 2,
+  "sides": [
+    {
+      "id": "front",
+      "label": "Front",
+      "panels": [
+        [{ "slot": 1, "part": "full", "rotation": "rotate-180" }],
+        [{ "slot": 2, "part": "full" }]
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "panels": [
+        [{ "slot": 3, "part": "full", "rotation": "rotate-180" }],
+        [{ "slot": 4, "part": "full" }]
+      ]
+    }
+  ]
+}
