@@ -1,0 +1,9 @@
+node_modules/
+# Puzzle output is regenerable bulk data (see scraper/); keep only tiny fixtures.
+puzzles/*
+!puzzles/7/
+!puzzles/8/
+!puzzles/9/
+puzzles/7/raw.json
+puzzles/8/raw.json
+puzzles/9/raw.json

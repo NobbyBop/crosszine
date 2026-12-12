@@ -1,0 +1,324 @@
+{
+  "puzzle": 9,
+  "size": 13,
+  "grid": [
+    "OPT#CLAW#ROTS",
+    "MAR#HAIR#EVIL",
+    "INEDIBLE#SEMI",
+    "TENURE#SHINED",
+    "##DEPLETES###",
+    "VEIL##PERTURB",
+    "ION#ABODE#NOR",
+    "ANGELIC##UNDO",
+    "###REPHRASE##",
+    "SPARSE#EMERGE",
+    "LIMA#DESERVED",
+    "OPEN#AKIN#END",
+    "TEND#LEND#STY"
+  ],
+  "across": [
+    {
+      "num": 1,
+      "clue": "Make a selection",
+      "answer": "OPT"
+    },
+    {
+      "num": 4,
+      "clue": "Pincer",
+      "answer": "CLAW"
+    },
+    {
+      "num": 8,
+      "clue": "Goes bad",
+      "answer": "ROTS"
+    },
+    {
+      "num": 12,
+      "clue": "Disfigure",
+      "answer": "MAR"
+    },
+    {
+      "num": 13,
+      "clue": "Locks",
+      "answer": "HAIR"
+    },
+    {
+      "num": 14,
+      "clue": "Good's opponent",
+      "answer": "EVIL"
+    },
+    {
+      "num": 15,
+      "clue": "Unfit for consumption",
+      "answer": "INEDIBLE"
+    },
+    {
+      "num": 17,
+      "clue": "Long truck",
+      "answer": "SEMI"
+    },
+    {
+      "num": 18,
+      "clue": "Professor's protection",
+      "answer": "TENURE"
+    },
+    {
+      "num": 19,
+      "clue": "Gleamed",
+      "answer": "SHINED"
+    },
+    {
+      "num": 21,
+      "clue": "Uses up",
+      "answer": "DEPLETES"
+    },
+    {
+      "num": 23,
+      "clue": "Bride's headpiece",
+      "answer": "VEIL"
+    },
+    {
+      "num": 25,
+      "clue": "Unsettle",
+      "answer": "PERTURB"
+    },
+    {
+      "num": 29,
+      "clue": "Charged atom",
+      "answer": "ION"
+    },
+    {
+      "num": 30,
+      "clue": "Home",
+      "answer": "ABODE"
+    },
+    {
+      "num": 32,
+      "clue": "Also not",
+      "answer": "NOR"
+    },
+    {
+      "num": 33,
+      "clue": "Saintly",
+      "answer": "ANGELIC"
+    },
+    {
+      "num": 35,
+      "clue": "Nullify",
+      "answer": "UNDO"
+    },
+    {
+      "num": 36,
+      "clue": "Restate",
+      "answer": "REPHRASE"
+    },
+    {
+      "num": 39,
+      "clue": "Thinly distributed",
+      "answer": "SPARSE"
+    },
+    {
+      "num": 42,
+      "clue": "Come out",
+      "answer": "EMERGE"
+    },
+    {
+      "num": 45,
+      "clue": "Peruvian city",
+      "answer": "LIMA"
+    },
+    {
+      "num": 46,
+      "clue": "Earned",
+      "answer": "DESERVED"
+    },
+    {
+      "num": 48,
+      "clue": "Begin",
+      "answer": "OPEN"
+    },
+    {
+      "num": 49,
+      "clue": "Similar",
+      "answer": "AKIN"
+    },
+    {
+      "num": 50,
+      "clue": "Abolish",
+      "answer": "END"
+    },
+    {
+      "num": 51,
+      "clue": "Care for",
+      "answer": "TEND"
+    },
+    {
+      "num": 52,
+      "clue": "Provide temporarily",
+      "answer": "LEND"
+    },
+    {
+      "num": 53,
+      "clue": "Pig's pad",
+      "answer": "STY"
+    }
+  ],
+  "down": [
+    {
+      "num": 1,
+      "clue": "Disregard",
+      "answer": "OMIT"
+    },
+    {
+      "num": 2,
+      "clue": "Window part",
+      "answer": "PANE"
+    },
+    {
+      "num": 3,
+      "clue": "Becoming popular",
+      "answer": "TRENDING"
+    },
+    {
+      "num": 4,
+      "clue": "Tweet",
+      "answer": "CHIRP"
+    },
+    {
+      "num": 5,
+      "clue": "Name tag",
+      "answer": "LABEL"
+    },
+    {
+      "num": 6,
+      "clue": "Suffer",
+      "answer": "AIL"
+    },
+    {
+      "num": 7,
+      "clue": "Seized",
+      "answer": "WRESTED"
+    },
+    {
+      "num": 8,
+      "clue": "Fight back",
+      "answer": "RESIST"
+    },
+    {
+      "num": 9,
+      "clue": "Toaster ____",
+      "answer": "OVEN"
+    },
+    {
+      "num": 10,
+      "clue": "Newsweek rival",
+      "answer": "TIME"
+    },
+    {
+      "num": 11,
+      "clue": "Skidded",
+      "answer": "SLID"
+    },
+    {
+      "num": 16,
+      "clue": "Sword fight",
+      "answer": "DUEL"
+    },
+    {
+      "num": 20,
+      "clue": "In this place",
+      "answer": "HERE"
+    },
+    {
+      "num": 22,
+      "clue": "Age",
+      "answer": "EPOCH"
+    },
+    {
+      "num": 23,
+      "clue": "Passing through",
+      "answer": "VIA"
+    },
+    {
+      "num": 24,
+      "clue": "Forever",
+      "answer": "EON"
+    },
+    {
+      "num": 26,
+      "clue": "Flusters",
+      "answer": "UNNERVES"
+    },
+    {
+      "num": 27,
+      "clue": "Fishing gear",
+      "answer": "ROD"
+    },
+    {
+      "num": 28,
+      "clue": "Dude",
+      "answer": "BRO"
+    },
+    {
+      "num": 30,
+      "clue": "Hoppy drinks",
+      "answer": "ALES"
+    },
+    {
+      "num": 31,
+      "clue": "Two-footed",
+      "answer": "BIPEDAL"
+    },
+    {
+      "num": 34,
+      "clue": "Trip to the post office, e.g.",
+      "answer": "ERRAND"
+    },
+    {
+      "num": 35,
+      "clue": "Account holder",
+      "answer": "USER"
+    },
+    {
+      "num": 37,
+      "clue": "Epoxy ingredient",
+      "answer": "RESIN"
+    },
+    {
+      "num": 38,
+      "clue": "Make right",
+      "answer": "AMEND"
+    },
+    {
+      "num": 39,
+      "clue": "Coin opening",
+      "answer": "SLOT"
+    },
+    {
+      "num": 40,
+      "clue": "Tobacco holder",
+      "answer": "PIPE"
+    },
+    {
+      "num": 41,
+      "clue": "Church word",
+      "answer": "AMEN"
+    },
+    {
+      "num": 43,
+      "clue": "Fellow",
+      "answer": "GENT"
+    },
+    {
+      "num": 44,
+      "clue": "Small whirlpool",
+      "answer": "EDDY"
+    },
+    {
+      "num": 47,
+      "clue": "Barely manage",
+      "answer": "EKE"
+    }
+  ],
+  "source": "https://www.boatloadpuzzles.com/playcrossword?PuzNum=9"
+}

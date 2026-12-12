@@ -1,0 +1,17 @@
+{
+  "name": "crosswords",
+  "version": "1.0.0",
+  "description": "Boatload Puzzles scraper (pure-Node decryptor) \u2014 precursor to a crossword webapp",
+  "scripts": {
+    "scrape": "node decrypt.mjs",
+    "fetch": "node fetch.mjs",
+    "browser": "node browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}
