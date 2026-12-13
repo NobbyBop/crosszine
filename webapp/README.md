@@ -11,7 +11,6 @@ server remains available for local development and LAN preview.
 - Print-ready Letter layouts, with fold and duplex instructions.
 - QR answer keys that work without a backend. The compressed puzzle is in the
   QR URL; the clue bank and answer grid ship as static assets.
-- Standalone answer pages for the small fixture set included in `puzzles/`.
 - Tap a clue on an answer page to reveal its answer and letters in the grid.
 
 ## Run locally
@@ -79,7 +78,7 @@ answer URL to that service.
 
 - `app.js` contains the UI, static route handling and QR token decoder.
 - `generate.mjs` implements the word-placement and dense slot-fill generators.
-- `static.mjs` copies the production assets, fixture puzzles and clue bank to
-  `dist/` and emits direct-route entrypoints for GitHub Pages.
+- `static.mjs` copies the production assets and clue bank to `dist/` and emits
+  direct-route entrypoints for GitHub Pages.
 - `server.mjs` is an optional Node development server; it is not deployed to
   GitHub Pages.

@@ -5,8 +5,6 @@ const layoutUrls = {
   pocket: assetUrl('layout.json'),
   twoPerSide: assetUrl('layout-two-per-side.json')
 };
-const puzzleCache = new Map();
-let availablePuzzleIds = [];
 let clueBankPromise;
 
 function element(tag, className, text) {
@@ -42,14 +40,13 @@ function qrLink(puzzle) {
   return answerUrl.href;
 }
 function makeQr(puzzle, compact = false) {
-  const id = puzzle.puzzle;
   const row = element('a', `qr-row${compact ? ' compact' : ''}`);
   row.href = qrLink(puzzle);
   row.target = '_blank';
   row.rel = 'noreferrer';
-  row.setAttribute('aria-label', `Scan QR code to open answers for crossword ${id}`);
+  row.setAttribute('aria-label', `Scan QR code to open answers for crossword ${puzzle.puzzle}`);
   const image = element('img');
-  image.alt = `QR code: answers for crossword ${id}`;
+  image.alt = `QR code: answers for crossword ${puzzle.puzzle}`;
   image.width = 512;
   image.height = 512;
   image.loading = 'lazy';
@@ -58,19 +55,6 @@ function makeQr(puzzle, compact = false) {
   caption.append(element('strong', '', 'Answer key'));
   row.append(image, caption);
   return row;
-}
-async function getPuzzle(id) {
-  const key = String(id);
-  if (!/^\d+$/.test(key)) throw new Error('Puzzle IDs must be numbers.');
-  if (!puzzleCache.has(key)) {
-    puzzleCache.set(key, fetch(assetUrl(`puzzles/${encodeURIComponent(key)}.json`)).then(async response => {
-      if (!response.ok) throw new Error(`Puzzle ${key} was not found.`);
-      const puzzle = await response.json();
-      if (!Array.isArray(puzzle.grid) || !Array.isArray(puzzle.across) || !Array.isArray(puzzle.down)) throw new Error(`Puzzle ${key} has invalid data.`);
-      return puzzle;
-    }).catch(error => { puzzleCache.delete(key); throw error; }));
-  }
-  return puzzleCache.get(key);
 }
 function cellNumbers(rows) {
   const numbers = new Map();
@@ -165,63 +149,18 @@ function renderHome() {
   content.append(intro, card);
   shell(content);
 }
-async function renderPuzzle(id, suppliedPuzzle = null) {
+async function renderPuzzle(puzzle) {
   try {
-    const puzzle = suppliedPuzzle || await getPuzzle(id);
-    const isHashId = /^[0-9a-f]{16}$/.test(id);
     const revealed = new Set();
     const revealedClues = new Set();
     const content = element('section', 'puzzle-layout');
     const left = element('div');
     const heading = element('header', 'puzzle-heading');
     const title = element('div');
-    title.append(element('p', 'eyebrow', isHashId ? 'Generated puzzle' : 'Answer key · tap a clue'));
-    title.append(element('h1', '', isHashId ? 'Answer Key' : `Puzzle ${puzzle.puzzle ?? id}`));
+    title.append(element('p', 'eyebrow', 'Generated puzzle · tap a clue'));
+    title.append(element('h1', '', 'Answer Key'));
     heading.append(title);
     left.append(heading);
-
-    const currentId = Number(id);
-    const currentIndex = availablePuzzleIds.indexOf(currentId);
-    const previousId = currentIndex > 0 ? availablePuzzleIds[currentIndex - 1] : null;
-    const nextId = currentIndex >= 0 && currentIndex < availablePuzzleIds.length - 1 ? availablePuzzleIds[currentIndex + 1] : null;
-    const puzzleNav = element('nav', 'puzzle-navigation');
-    puzzleNav.setAttribute('aria-label', 'Choose a puzzle');
-    const previousButton = element('button', 'button secondary small', '← Previous');
-    previousButton.type = 'button';
-    previousButton.disabled = previousId === null;
-    previousButton.addEventListener('click', () => { if (previousId !== null) location.href = routeUrl(`/${previousId}`); });
-    const jumpForm = element('form', 'puzzle-jump');
-    const jumpLabel = element('label', '', 'Puzzle #');
-    const jumpInput = element('input');
-    jumpInput.type = 'number';
-    jumpInput.min = '1';
-    jumpInput.step = '1';
-    jumpInput.value = String(id);
-    jumpInput.required = true;
-    jumpInput.setAttribute('aria-label', 'Puzzle number');
-    const jumpButton = element('button', 'button small', 'Go');
-    jumpButton.type = 'submit';
-    jumpLabel.append(jumpInput);
-    jumpForm.append(jumpLabel, jumpButton);
-    jumpForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const targetId = Number(jumpInput.value);
-      if (!Number.isSafeInteger(targetId) || targetId < 1) return;
-      if (availablePuzzleIds.length && !availablePuzzleIds.includes(targetId)) {
-        jumpInput.setCustomValidity('That puzzle is not available.');
-        jumpInput.reportValidity();
-        return;
-      }
-      location.href = routeUrl(`/${targetId}`);
-    });
-    jumpInput.addEventListener('input', () => jumpInput.setCustomValidity(''));
-    const nextButton = element('button', 'button secondary small', 'Next →');
-    nextButton.type = 'button';
-    nextButton.disabled = nextId === null;
-    nextButton.addEventListener('click', () => { if (nextId !== null) location.href = routeUrl(`/${nextId}`); });
-    puzzleNav.append(previousButton, jumpForm, nextButton);
-    if (!isHashId) left.append(puzzleNav);
-
     left.append(element('p', 'answer-note', 'Tap a clue to reveal or hide its answer.'));
     const frame = element('div', 'grid-frame');
     const gridMount = element('div');
@@ -321,7 +260,6 @@ async function renderCreate() {
   printButton.addEventListener('click', () => window.print());
   head.append(heading, printButton);
   content.append(head);
-
   const controls = element('form', 'picker zine-controls');
   const ffLabel = element('label', '', 'Form factor');
   const ffSelect = element('select');
@@ -333,7 +271,6 @@ async function renderCreate() {
   composeButton.type = 'submit';
   controls.append(ffLabel, composeButton);
   content.append(controls);
-
   const status = element('p', 'status zine-controls');
   status.setAttribute('role', 'status');
   const sides = element('div');
@@ -391,15 +328,13 @@ async function renderCreate() {
       const payload = await generatePuzzles({ size: ff.size, count: ff.count, seed });
       const puzzles = payload.puzzles ?? [payload];
       puzzles.forEach((p, i) => { p.label = ff.count === 1 ? ff.short : `${ff.short} ${i + 1}`; });
-      if (ff.layout === 'single') {
-        renderSingleFull(puzzles[0]);
-      } else {
+      if (ff.layout === 'single') renderSingleFull(puzzles[0]);
+      else {
         const layout = await fetch(layoutUrls[ff.layout]).then(r => { if (!r.ok) throw new Error('Could not load zine layout.'); return r.json(); });
         renderSidesFromLayout(layout, puzzles);
       }
       fitPrintSides();
       fitPrintClues();
-      const totalMs = puzzles.reduce((sum, p) => sum + (p.stats?.elapsedMs || 0), 0);
       status.textContent = `Ready: ${puzzles.length} fresh ${ff.size}×${ff.size}. Print duplex, flip on the long edge, 100% scale, default margins. QR codes open each puzzle’s answer key.`;
       printButton.hidden = false;
     } catch (error) {
@@ -423,13 +358,6 @@ function renderError(error) {
   content.append(element('p', 'error', error.message));
   content.append(routeLink('/create', 'Generate a zine', 'button'));
   shell(content, 'Puzzle unavailable');
-}
-async function loadMetadata() {
-  const response = await fetch(assetUrl('puzzle-ids.json')).catch(() => null);
-  if (response?.ok) {
-    try { availablePuzzleIds = await response.json(); }
-    catch { availablePuzzleIds = []; }
-  }
 }
 async function loadClueBank() {
   clueBankPromise ??= fetch(assetUrl('clues.json')).then(response => {
@@ -544,18 +472,11 @@ async function decodePuzzleToken(token) {
   return { puzzle: id, size, grid, across: withClues(across, acrossRefs), down: withClues(down, downRefs) };
 }
 function start() {
-  loadMetadata().catch(() => {});
   const token = new URLSearchParams(location.search).get('p');
   if (token) {
-    decodePuzzleToken(token).then(puzzle => renderPuzzle(String(puzzle.puzzle), puzzle)).catch(renderError);
+    decodePuzzleToken(token).then(renderPuzzle).catch(renderError);
     return;
   }
-  const path = location.pathname.replace(/\/$/, '');
-  const basePath = baseUrl.pathname.replace(/\/$/, '');
-  const relativePath = path.slice(basePath.length).replace(/^\//, '');
-  const parts = relativePath.split('/').filter(Boolean).map(decodeURIComponent);
-  if (parts[0] === 'create' || parts[0] === 'zine' || parts[0] === 'generate') return renderCreate();
-  if (parts.length === 1 && /^\d+$/.test(parts[0])) return renderPuzzle(parts[0]);
-  return renderHome();
+  renderCreate();
 }
 start();
