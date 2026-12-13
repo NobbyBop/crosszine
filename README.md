@@ -36,8 +36,8 @@ node webapp/server.mjs
 ```
 
 Open <http://localhost:4173> and visit `/create` to generate a zine. Test-fold
-one sheet before printing a batch. For the deployed static site, Pages setup,
-and custom-domain configuration, see [`webapp/README.md`](webapp/README.md).
+one sheet before printing a batch. The deployed site is configured for the
+custom domain; see [`webapp/README.md`](webapp/README.md) for deployment notes.
 
 ## Puzzle generation and QR answer keys
 

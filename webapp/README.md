@@ -48,13 +48,10 @@ When ready to switch to `crosszine.nicholasmirigliani.com`:
    repository's **Settings → Pages**.
 2. At the DNS provider, create a CNAME from `crosszine` to
    `NobbyBop.github.io` (confirm the account's GitHub Pages host if it differs).
-3. Change the workflow's `BASE_PATH` to `/` so assets and routes use the domain
-   root instead of `/crosswords/`.
-4. Redeploy and enable **Enforce HTTPS** once GitHub verifies the DNS record.
-
-The custom domain must be entered in the Pages settings before the deployment
-workflow generates a root-path `CNAME` file; do not add a CNAME file until the
-domain is intentionally being configured.
+3. The workflow builds at `/` for the custom domain. Keep this root base path
+   while the domain is connected.
+4. Enable **Enforce HTTPS** in Pages settings after GitHub verifies DNS. DNS
+   and certificate changes can take time to propagate.
 
 ## Clue bank and attribution
 

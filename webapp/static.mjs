@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const webapp = resolve(root, 'webapp');
 const output = resolve(webapp, 'dist');
 const basePath = process.env.BASE_PATH || '/crosswords/';
-if (!basePath.startsWith('/') || !basePath.endsWith('/')) {
+if (!basePath.startsWith('/') || (basePath !== '/' && !basePath.endsWith('/'))) {
   throw new Error('BASE_PATH must start and end with / (for example /crosswords/).');
 }
 
