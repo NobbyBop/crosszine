@@ -9,8 +9,6 @@ pocket-sized crossword zines** you can fold and share.
   workflow, GitHub Pages deployment, and future custom-domain steps.
 - [`clue-db/README.md`](clue-db/README.md) — clue-bank source, attribution,
   adaptation, and regeneration.
-- [Boatload Puzzles scraper](https://github.com/NobbyBop/boatloadpuzzles-scraper)
-  — separate private repository with scraper code and operating instructions.
 
 ## Project layout
 
@@ -59,6 +57,3 @@ Puzzles are generated client-side and are not written to disk. Each QR code
 contains a compact, gzip+base64url-encoded token with the grid and clue-bank
 references. Scanning it reopens that puzzle's answer key without an API or
 saved puzzle archive.
-
-For Boatload extraction, use the separate private
-[boatloadpuzzles-scraper repository](https://github.com/NobbyBop/boatloadpuzzles-scraper).
