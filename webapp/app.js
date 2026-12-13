@@ -477,6 +477,14 @@ function start() {
     decodePuzzleToken(token).then(renderPuzzle).catch(renderError);
     return;
   }
-  renderCreate();
+  const path = location.pathname.replace(/\/$/, '');
+  const basePath = baseUrl.pathname.replace(/\/$/, '');
+  const relativePath = path.slice(basePath.length).replace(/^\//, '');
+  const parts = relativePath.split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'create' || parts[0] === 'zine' || parts[0] === 'generate') {
+    renderCreate();
+    return;
+  }
+  renderHome();
 }
 start();
