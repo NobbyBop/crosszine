@@ -9,8 +9,9 @@ const webapp = resolve(root, 'webapp');
 const port = Number(process.env.PORT || 4173);
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png'
+  '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png'
 };
 
 function lanAddress() {
@@ -28,52 +29,38 @@ createServer(async (request, response) => {
     response.end('Bad request');
     return;
   }
-  if (pathname === '/app-config.json') {
-    response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-    response.end(JSON.stringify({ qrOrigin: `http://${lanAddress()}:${port}` }));
-    return;
-  }
-  if (pathname === '/puzzle-ids.json') {
-    try {
-      const entries = await readdir(resolve(root, 'puzzles'), { withFileTypes: true });
-      const ids = entries.filter(entry => entry.isDirectory() && /^\d+$/.test(entry.name))
-        .map(entry => Number(entry.name)).sort((a, b) => a - b);
-      response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-      response.end(JSON.stringify(ids));
-    } catch {
-      response.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-      response.end(JSON.stringify({ error: 'Could not list puzzles.' }));
-    }
-    return;
-  }
   let file;
-  if (pathname === '/' || pathname === '/zine' || pathname === '/webapp' || pathname === '/webapp/') {
+  if (pathname === '/' || pathname === '/create' || pathname === '/zine' || pathname === '/generate' || /^\/(\d+)\/?$/.test(pathname)) {
     file = resolve(webapp, 'index.html');
-  } else if (/^\/\d+\/?$/.test(pathname)) {
-    file = resolve(webapp, 'index.html');
-  } else if (pathname.startsWith('/puzzles/')) {
+  } else if (pathname === '/app.js' || pathname === '/app.css' || pathname.startsWith('/webapp/')) {
+    file = resolve(root, `.${pathname.startsWith('/webapp/') ? pathname : `/webapp${pathname}`}`);
+  } else if (pathname === '/puzzle-ids.json' || pathname.startsWith('/puzzles/')) {
     file = resolve(root, `.${pathname}`);
-  } else if (pathname.startsWith('/webapp/')) {
-    file = resolve(root, `.${pathname}`);
-  } else if (pathname === '/app.js' || pathname === '/app.css') {
-    file = resolve(webapp, pathname.slice(1));
+  } else {
+    file = null;
   }
-
   if (!file || !file.startsWith(root + sep)) {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Not found');
     return;
   }
   try {
+    if (pathname === '/puzzle-ids.json') {
+      const entries = await readdir(resolve(root, 'puzzles'), { withFileTypes: true });
+      const ids = entries.filter(entry => entry.isDirectory() && /^\d+$/.test(entry.name))
+        .map(entry => Number(entry.name)).sort((a, b) => a - b);
+      response.writeHead(200, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-cache' });
+      response.end(JSON.stringify(ids));
+      return;
+    }
     const info = await stat(file);
     if (!info.isFile()) throw new Error('Not a file');
-    const body = await readFile(file);
     response.writeHead(200, { 'Content-Type': mime[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    response.end(body);
+    response.end(await readFile(file));
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Not found');
   }
 }).listen(port, '0.0.0.0', () => {
-  console.log(`Pocket Crossword listening on port ${port}. Open http://localhost:${port} here, or http://<this-computer's-LAN-IP>:${port} from another device on your network.`);
+  console.log(`CrossZine local server listening on port ${port}. Open http://localhost:${port} here, or http://${lanAddress()}:${port} from another device on your network.`);
 });

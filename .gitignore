@@ -7,3 +7,4 @@ puzzles/*
 puzzles/7/raw.json
 puzzles/8/raw.json
 puzzles/9/raw.json
+webapp/dist/
