@@ -24,12 +24,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
       - name: Build static site
         run: node webapp/static.mjs
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: /
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
