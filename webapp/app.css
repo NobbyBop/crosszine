@@ -1,9 +1,145 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{font-synthesis:none;text-rendering:optimizeLegibility}
 :root{color-scheme:light;--paper:#f5f0e6;--ink:#20201d;--muted:#77736a;--orange:#ed6a3b;--line:#d9d2c4;--green:#d8e6ca;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}a{color:inherit}.shell{width:min(100% - 36px,1040px);margin:0 auto}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{text-decoration:none;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.06em}.brand-mark{display:inline-grid;place-items:center;width:27px;height:27px;background:var(--orange);color:white;border-radius:50%;font-size:15px;margin-right:8px}.home-title .brand-mark{width:clamp(32px,5vw,48px);height:clamp(32px,5vw,48px);background:none;color:var(--ink);font-size:.65em;vertical-align:.08em}.nav{display:flex;gap:22px;font-size:13px}.nav a{text-decoration:none}.nav a:hover{text-decoration:underline}.main{padding:34px 0 56px}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font:500 11px 'DM Mono',monospace;color:var(--muted)}h1,h2,h3,p{margin-top:0}h1{font:600 clamp(32px,6vw,58px)/.98 'Space Grotesk',sans-serif;letter-spacing:-.065em;margin-bottom:18px}h2{font:600 24px 'Space Grotesk',sans-serif;letter-spacing:-.04em}.lede{max-width:560px;color:#5f5b53;font-size:17px;line-height:1.6}.credit{font-size:12px;color:var(--muted);margin-top:14px}.credit-link{color:var(--orange);text-decoration:none}.credit-link:hover{text-decoration:underline}.button{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:white;border:0;border-radius:3px;padding:12px 18px;text-decoration:none;font-weight:600;cursor:pointer}.button:hover{background:var(--orange)}.button[hidden]{display:none}.button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}.button.small{padding:8px 12px;font-size:13px}.home-grid{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}.home-card{background:#fffdf7;border:1px solid var(--line);padding:30px;transform:rotate(2deg);box-shadow:8px 8px 0 #e4dac8}.home-card .mini-grid{max-width:300px;margin:0 auto}.home-card p{font:500 12px 'DM Mono',monospace;color:var(--muted);margin:15px 0 0}.puzzle-layout{display:grid;grid-template-columns:1fr;gap:32px;align-items:start}.puzzle-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}.puzzle-heading h1{font-size:42px;margin:0}.puzzle-heading .eyebrow{margin:7px 0 8px}.grid-frame{background:#fffdf7;padding:15px;border:1px solid var(--line);max-width:520px;margin:0 auto}.crossword-grid{display:grid;width:100%;aspect-ratio:1;border:1px solid var(--ink);background:var(--ink);gap:1px}.cell{position:relative;min-width:0;min-height:0;background:#fffdf7;display:grid;place-items:center}.cell.black{background:var(--ink)}.cell-num{position:absolute;top:2px;left:3px;font:500 clamp(7px,1.1vw,11px)/1 'DM Mono',monospace}.cell-letter{font:600 clamp(12px,2.2vw,24px) 'DM Mono',monospace}.cell.revealed{background:var(--green)}.qr-row{display:flex;align-items:center;gap:13px;margin:15px auto 0;max-width:520px;padding:12px;background:#fffdf7;border:1px solid var(--line)}.qr-row img{display:block;width:152px;height:152px;image-rendering:pixelated}.qr-caption{font-size:12px;line-height:1.4;color:var(--muted)}.qr-caption strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}.clue-panel{padding-top:6px}.clue-intro{font-size:13px;color:var(--muted);margin-bottom:18px}.clue-columns{display:grid;grid-template-columns:1fr;gap:22px}.clue-heading{font:600 14px 'Space Grotesk',sans-serif;border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 8px}.clue-list{list-style:none;padding:0;margin:0}.clue-list li{display:grid;grid-template-columns:30px 1fr;gap:7px;padding:7px 0;border-bottom:1px solid #e8e2d7;font-size:13px;line-height:1.35}.clue-number{font:500 11px 'DM Mono',monospace;color:var(--orange);padding-top:2px}.clue-list button.clue-reveal{display:block;text-align:left;width:100%;padding:0;border:0;background:none;cursor:pointer;color:inherit;line-height:inherit}.clue-list button.clue-reveal:hover{text-decoration:underline;text-decoration-color:var(--orange)}.answer-entry.revealed .clue-text{font-weight:700}.answer-entry.revealed .clue-number{color:#557144;font-weight:700}.answer-entry .answer-text{display:block;color:#557144;font:500 11px 'DM Mono',monospace;margin-top:4px}.answer-tools{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px}.answer-note{font-size:12px;color:var(--muted);margin:0 0 12px}.zine-head{display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:16px;margin-bottom:24px}.zine-head h1{font-size:42px;margin:0 0 8px}.picker{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#fffdf7;border:1px solid var(--line);padding:14px;margin:0 0 28px}.picker label{display:grid;gap:5px;font-size:11px;color:var(--muted)}.picker input{width:330px;max-width:65vw;padding:9px;border:1px solid var(--line);background:white}.picker select{min-height:44px;padding:9px;border:1px solid var(--line);background:#fffdf7;color:var(--ink)}.status{font-size:13px;color:var(--muted);min-height:18px}.print-side{margin:0 auto 30px;width:100%;max-width:8.3in}.sheet-fit{width:100%;overflow:hidden}.side-title{font:500 12px 'DM Mono',monospace;color:var(--muted);margin:0 0 8px}.sheet{width:8.3in;height:10.8in;flex:none;transform-origin:top left;background:#fffdf7;border:1px solid var(--line);display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));overflow:hidden}.panel{position:relative;min-width:0;min-height:0;overflow:hidden}.page{position:absolute;left:50%;top:50%;width:65.0602%;height:153.7037%;padding:3%;display:flex;flex-direction:column;transform-origin:center}.clockwise .page{transform:translate(-50%,-50%) rotate(90deg)}.counterclockwise .page{transform:translate(-50%,-50%) rotate(-90deg)}.page-head{display:flex;justify-content:space-between;gap:5pt;padding-bottom:3pt;border-bottom:.5pt solid}.page-head h2{margin:0;font:700 11.5pt Arial,Helvetica,sans-serif}.page-head span{font-size:8pt;white-space:nowrap}.grid-wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;margin:4pt 0}.page .crossword-grid{width:min(100%,2.5in);aspect-ratio:1;border:.7pt solid;gap:0}.page .cell{border-right:.4pt solid;border-bottom:.4pt solid}.page .cell-num{top:.5pt;left:.7pt;font:5pt/1 Arial,Helvetica,sans-serif}.page .qr-row{flex:none;width:min(100%,2.5in);margin:0 auto;padding:2pt;gap:4pt;border:0;font:8pt Arial,Helvetica,sans-serif}.page .qr-row img{width:72pt;height:72pt}.page .qr-caption{font-size:8pt}.page .qr-caption strong{font-size:9pt;margin-bottom:1pt}.page .clue-columns{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5pt;margin-top:5pt}.page .clue-section{min-width:0;min-height:0;display:flex;flex-direction:column}.page .clue-heading{font:bold 10.5pt Arial,Helvetica,sans-serif;margin:0 0 3pt;padding:0;border:0}.page .clue-list{flex:1;min-height:0;overflow:hidden}.page .clue-text{overflow-wrap:anywhere}.page .clue-list li{display:grid;grid-template-columns:auto 1fr;gap:2pt;border:0;padding:0 0 .75pt;font:var(--clue-size,12.5pt)/1 Arial,Helvetica,sans-serif}.page .clue-number{font:bold var(--clue-size,12.5pt)/1 Arial,Helvetica,sans-serif;color:var(--ink)}.page .clue-list button.clue-reveal{cursor:default}.page .answer-text{display:none}.loading{padding:30px}.error{padding:14px;background:#ffe4dd;border:1px solid #e8b6a7;color:#762d17}.print-only{display:none}
-button,a,input{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.button{min-height:44px}.button:disabled{opacity:.45;cursor:not-allowed}.puzzle-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}.puzzle-jump{display:flex;align-items:center;gap:6px}.puzzle-jump label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.puzzle-jump input{width:76px;min-height:44px;padding:7px;border:1px solid var(--line);background:#fffdf7;color:var(--ink)}.page .button{min-height:0}
-@media(min-width:761px){.main{padding:48px 0 80px}.home-grid{grid-template-columns:1.15fr .85fr;gap:64px}.puzzle-layout{grid-template-columns:minmax(280px,.95fr) minmax(300px,1.05fr);gap:clamp(28px,6vw,80px)}.clue-columns{grid-template-columns:1fr 1fr}.zine-head{align-items:flex-end;flex-direction:row;gap:20px}}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px}
+button,input{font:inherit}a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.button{min-height:44px}.button:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- Layout ---------- */
+button,a,input{touch-action:manipulation}
+
+.main{padding:34px 0 56px}
+.shell{width:min(100% - 36px,1040px);margin:0 auto}
+.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{text-decoration:none;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.06em}
+.brand-mark{display:inline-grid;place-items:center;width:27px;height:27px;background:var(--orange);color:white;border-radius:50%;font-size:15px;margin-right:8px}
+.home-title .brand-mark{width:clamp(32px,5vw,48px);height:clamp(32px,5vw,48px);background:none;color:var(--ink);font-size:.65em;vertical-align:.08em}
+.nav{display:flex;gap:22px;font-size:13px}
+.nav a{text-decoration:none}
+.nav a:hover{text-decoration:underline}
+
+/* ---------- Home ---------- */
+.home-grid{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
+.home-card{background:#fffdf7;border:1px solid var(--line);padding:30px;transform:rotate(2deg);box-shadow:8px 8px 0 #e4dac8}
+.home-card .mini-grid{max-width:300px;margin:0 auto}
+.home-card p{font:500 12px 'DM Mono',monospace;color:var(--muted);margin:15px 0 0}
+
+/* ---------- Puzzle layout ---------- */
+.puzzle-layout{display:grid;grid-template-columns:1fr;gap:32px;align-items:start}
+.puzzle-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.puzzle-heading h1{font-size:42px;margin:0}
+.puzzle-heading .eyebrow{margin:7px 0 8px}
+.grid-frame{background:#fffdf7;padding:15px;border:1px solid var(--line);max-width:520px;margin:0 auto}
+.crossword-grid{display:grid;width:100%;aspect-ratio:1;border:1px solid var(--ink);background:var(--ink);gap:1px}
+.cell{position:relative;min-width:0;min-height:0;background:#fffdf7;display:grid;place-items:center}
+.cell.black{background:var(--ink)}
+.cell-num{position:absolute;top:2px;left:3px;font:500 clamp(7px,1.1vw,11px)/1 'DM Mono',monospace}
+.cell-letter{font:600 clamp(12px,2.2vw,24px) 'DM Mono',monospace}
+.cell.revealed{background:var(--green)}
+.qr-row{display:flex;align-items:center;gap:13px;margin:15px auto 0;max-width:520px;padding:12px;background:#fffdf7;border:1px solid var(--line)}
+.qr-row img{display:block;width:152px;height:152px;image-rendering:pixelated}
+.qr-caption{font-size:12px;line-height:1.4;color:var(--muted)}
+.qr-caption strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+.clue-panel{padding-top:6px}
+.clue-intro{font-size:13px;color:var(--muted);margin-bottom:18px}
+.clue-columns{display:grid;grid-template-columns:1fr;gap:22px}
+.clue-heading{font:600 14px 'Space Grotesk',sans-serif;border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 8px}
+.clue-list{list-style:none;padding:0;margin:0}
+.clue-list li{display:grid;grid-template-columns:30px 1fr;gap:7px;padding:7px 0;border-bottom:1px solid #e8e2d7;font-size:13px;line-height:1.35}
+.clue-number{font:500 11px 'DM Mono',monospace;color:var(--orange);padding-top:2px}
+.clue-list button.clue-reveal{display:block;text-align:left;width:100%;padding:0;border:0;background:none;cursor:pointer;color:inherit;line-height:inherit}
+.clue-list button.clue-reveal:hover{text-decoration:underline;text-decoration-color:var(--orange)}
+.answer-entry.revealed .clue-text{font-weight:700}
+.answer-entry.revealed .clue-number{color:#557144;font-weight:700}
+.answer-entry .answer-text{display:block;color:#557144;font:500 11px 'DM Mono',monospace;margin-top:4px}
+.answer-tools{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px}
+.answer-note{font-size:12px;color:var(--muted);margin:0 0 12px}
+.zine-head{display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:16px;margin-bottom:24px}
+.zine-head h1{font-size:42px;margin:0 0 8px}
+.picker{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#fffdf7;border:1px solid var(--line);padding:14px;margin:0 0 28px}
+.picker label{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.picker input{width:330px;max-width:65vw;padding:9px;border:1px solid var(--line);background:white}
+.picker select{min-height:44px;padding:9px;border:1px solid var(--line);background:#fffdf7;color:var(--ink)}
+.status{font-size:13px;color:var(--muted);min-height:18px}
+.print-side{margin:0 auto 30px;width:100%;max-width:8.3in}
+.sheet-fit{width:100%;overflow:hidden}
+.side-title{font:500 12px 'DM Mono',monospace;color:var(--muted);margin:0 0 8px}
+.sheet{width:8.3in;height:10.8in;flex:none;transform-origin:top left;background:#fffdf7;border:1px solid var(--line);display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));overflow:hidden}
+.panel{position:relative;min-width:0;min-height:0;overflow:hidden}
+.page{position:absolute;left:50%;top:50%;width:65.0602%;height:153.7037%;padding:3%;display:flex;flex-direction:column;transform-origin:center}
+.clockwise .page{transform:translate(-50%,-50%) rotate(90deg)}
+.counterclockwise .page{transform:translate(-50%,-50%) rotate(-90deg)}
+.page-head{display:flex;justify-content:space-between;gap:5pt;padding-bottom:3pt;border-bottom:.5pt solid}
+.page-head h2{margin:0;font:700 11.5pt Arial,Helvetica,sans-serif}
+.page-head span{font-size:8pt;white-space:nowrap}
+.grid-wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;margin:4pt 0}
+.page .crossword-grid{width:min(100%,2.5in);aspect-ratio:1;border:.7pt solid;gap:0}
+.page .cell{border-right:.4pt solid;border-bottom:.4pt solid}
+.page .cell-num{top:.5pt;left:.7pt;font:5pt/1 Arial,Helvetica,sans-serif}
+.page .qr-row{flex:none;width:min(100%,2.5in);margin:0 auto;padding:2pt;gap:4pt;border:0;font:8pt Arial,Helvetica,sans-serif}
+.page .qr-row img{width:72pt;height:72pt}
+.page .qr-caption{font-size:8pt}
+.page .qr-caption strong{font-size:9pt;margin-bottom:1pt}
+.page .clue-columns{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5pt;margin-top:5pt}
+.page .clue-section{min-width:0;min-height:0;display:flex;flex-direction:column}
+.page .clue-heading{font:bold 10.5pt Arial,Helvetica,sans-serif;margin:0 0 3pt;padding:0;border:0}
+.page .clue-list{flex:1;min-height:0;overflow:hidden}
+.page .clue-text{overflow-wrap:anywhere}
+.page .clue-list li{display:grid;grid-template-columns:auto 1fr;gap:2pt;border:0;padding:0 0 .75pt;font:var(--clue-size,12.5pt)/1 Arial,Helvetica,sans-serif}
+.page .clue-number{font:bold var(--clue-size,12.5pt)/1 Arial,Helvetica,sans-serif;color:var(--ink)}
+.page .clue-list button.clue-reveal{cursor:default}
+.page .answer-text{display:none}
+.loading{padding:30px}
+.error{padding:14px;background:#ffe4dd;border:1px solid #e8b6a7;color:#762d17}
+.print-only{display:none}
+
+/* ---------- Mobile ---------- */
+@media(max-width:760px){
+  .home-card{max-width:500px}
+  .puzzle-heading h1{font-size:34px}
+  .grid-frame{max-width:440px}
+  .nav{gap:12px}
+  .clue-columns{gap:20px}
+  .picker{align-items:stretch}
+  .picker label{width:100%}
+  .picker input,.picker select{width:100%;max-width:none;min-height:44px}
+  .picker .button{flex:1}
+  .zine-head>.button{width:100%}
+  .topbar{height:auto;min-height:68px;gap:8px;flex-wrap:wrap;padding:10px 0}
+  .brand{font-size:17px;white-space:nowrap}
+  .nav{width:100%;justify-content:flex-start;font-size:12px;white-space:nowrap}
+  .main{padding-top:30px}
+  .status{overflow-wrap:anywhere}
+  .qr-row{max-width:440px}
+  .home-card{padding:22px}
+  .puzzle-heading{align-items:center}
+  .answer-tools .button{flex:1}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:letter portrait;margin:.1in}*{color:#000!important;background-color:#fff!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important}
+  .topbar,.zine-controls,.side-title{display:none!important}
+  .main{padding:0}
+  .shell{width:100%;max-width:none}
+  .print-side{width:8.3in;height:10.8in;max-width:none;margin:0;break-after:page;page-break-after:always}
+  .print-side:last-child{break-after:auto;page-break-after:auto}
+  .sheet-fit{height:100%!important;overflow:visible}
+  .sheet{transform:none!important;width:100%;height:100%;border:0}
+  .panel{overflow:hidden}
+  .page{width:65.0602%;height:153.7037%;padding:3%;font-family:Arial,Helvetica,sans-serif}
+  .full-puzzle-page .crossword-grid{width:min(100%,3.5in)}
+  .full-puzzle-page .qr-row{width:min(100%,3.5in)}
+  .full-puzzle-page .qr-row img{width:72pt;height:72pt}
+  .cell.black{background-color:#000!important}
+  .qr-row{break-inside:avoid}
+  .clue-check{display:none}
+  .page .clue-list li{display:grid}
+}
+
+/* ---------- Two‑puzzle side layout ---------- */
 .sheet.two-puzzles-per-side{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}
 .full-puzzle-panel .page{position:relative;left:auto;top:auto;width:100%;height:100%;padding:4%;transform:none}
 .full-puzzle-panel.rotate-180 .page{transform:rotate(180deg)}
@@ -17,5 +153,6 @@ button,a,input{touch-action:manipulation}button:focus-visible,a:focus-visible,in
 .full-puzzle-page .clue-columns{flex:1;min-height:0;grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
 .full-puzzle-page .clue-section{min-height:0}
 .full-puzzle-page .clue-list{min-height:0;overflow:hidden}
-@media(max-width:760px){.home-card{max-width:500px}.puzzle-heading h1{font-size:34px}.grid-frame{max-width:440px}.nav{gap:12px}.clue-columns{gap:20px}.picker{align-items:stretch}.picker label{width:100%}.picker input,.picker select{width:100%;max-width:none;min-height:44px}.picker .button{flex:1}.zine-head>.button{width:100%}.topbar{height:auto;min-height:68px;gap:8px;flex-wrap:wrap;padding:10px 0}.brand{font-size:17px;white-space:nowrap}.nav{width:100%;justify-content:flex-start;font-size:12px;white-space:nowrap}.main{padding-top:30px}.status{overflow-wrap:anywhere}.qr-row{max-width:440px}.home-card{padding:22px}.puzzle-heading{align-items:center}.answer-tools .button{flex:1}}
-@media print{@page{size:letter portrait;margin:.1in}*{color:#000!important;background-color:#fff!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{background:#fff!important}.topbar,.zine-controls,.side-title{display:none!important}.main{padding:0}.shell{width:100%;max-width:none}.print-side{width:8.3in;height:10.8in;max-width:none;margin:0;break-after:page;page-break-after:always}.print-side:last-child{break-after:auto;page-break-after:auto}.sheet-fit{height:100%!important;overflow:visible}.sheet{transform:none!important;width:100%;height:100%;border:0}.panel{overflow:hidden}.page{width:65.0602%;height:153.7037%;padding:3%;font-family:Arial,Helvetica,sans-serif}.full-puzzle-page .crossword-grid{width:min(100%,3.5in)}.full-puzzle-page .qr-row{width:min(100%,3.5in)}.full-puzzle-page .qr-row img{width:72pt;height:72pt}.cell.black{background-color:#000!important}.qr-row{break-inside:avoid}.clue-check{display:none}.page .clue-list li{display:grid}}
+
+/* ---------- Status ---------- */
+.status{font-size:13px;color:var(--muted);min-height:18px}
