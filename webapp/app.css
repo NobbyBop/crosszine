@@ -325,7 +325,7 @@ body{background:#fffefa}
   .shell:not(.home-shell){width:100%;max-width:none;min-height:0;padding:0;border:0;box-shadow:none;background:#fff}
   .shell:not(.home-shell) .main{padding:0}
   .shell:not(.home-shell) .print-side{padding:0;border:0}
-  .print-side{width:8.3in;height:10.8in;max-width:none;margin:0;break-after:page;page-break-after:always}
+  .print-side{width:8.3in;height:10.7in;max-width:none;margin:0;overflow:hidden;break-inside:avoid;break-after:page;page-break-after:always}
   .print-side:last-child{break-after:auto;page-break-after:auto}
   .sheet-fit{height:100%!important;overflow:visible}
   .sheet{transform:none!important;width:100%;height:100%;border:0}

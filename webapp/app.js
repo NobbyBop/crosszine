@@ -265,6 +265,110 @@ function fitPrintClues() {
   });
 }
 window.addEventListener('beforeprint', fitPrintClues);
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    let settled = false;
+    const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('Timed out loading the PDF library — check your connection and try again.')); } }, 20000);
+    s.onload = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+    s.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error('Could not load the PDF library (needs internet for the CDN).')); } };
+    document.head.append(s);
+  });
+}
+const nativeWindowPrint = window.print ? window.print.bind(window) : null;
+let zinePdfInFlight = false;
+function hasZineSheets() { return !!document.querySelector('.print-side .sheet'); }
+function setZineStatus(message) { const s = document.querySelector('.status'); if (s) s.textContent = message; }
+function setPrintBusy(busy) {
+  const b = document.getElementById('print-zine-btn');
+  if (!b) return;
+  b.disabled = busy;
+  b.textContent = busy ? 'Preparing PDF…' : 'Print zine (PDF)';
+}
+async function buildZinePdfBlob() {
+  fitPrintClues();
+  const sides = [...document.querySelectorAll('.print-side .sheet')];
+  if (!sides.length) throw new Error('Generate a zine first.');
+  // Wait for QR images so canvas capture does not taint / miss them.
+  await Promise.all([...document.querySelectorAll('.print-side img')].map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; })));
+  await Promise.all([
+    loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'in', format: 'letter', orientation: 'portrait', compress: true });
+  for (let i = 0; i < sides.length; i++) {
+    const sheet = sides[i];
+    // Clone at true print size (8.5in x 11in @96dpi) without on-screen scale transform.
+    const clone = sheet.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.style.width = '816px';
+    clone.style.height = '1056px';
+    clone.style.flex = 'none';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:816px;height:1056px;overflow:hidden;background:#fff;';
+    wrap.append(clone);
+    document.body.append(wrap);
+    // Let layout settle. Deliberately NOT requestAnimationFrame: it never
+    // fires while the tab is hidden, which hung generation forever.
+    void clone.offsetHeight;
+    await new Promise(r => setTimeout(r, 50));
+    let canvas;
+    try {
+      canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true, allowTaint: true, logging: false, width: 816, height: 1056 });
+    } finally { wrap.remove(); }
+    const img = canvas.toDataURL('image/jpeg', 0.92);
+    if (i > 0) doc.addPage('letter', 'portrait');
+    doc.addImage(img, 'JPEG', 0, 0, 8.5, 11);
+  }
+  return doc.output('blob');
+}
+// Deliver AFTER generation, while this page is still visible. Do not pre-open
+// a blank tab before building: it steals focus, stalls rendering in this tab
+// (the hang), and navigating an about:blank popup to a blob URL trips
+// Firefox's "may not load or link to file:///" security error.
+function deliverPdfBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  let opened = false;
+  try { opened = !!window.open(url, '_blank'); } catch { opened = false; }
+  if (!opened) {
+    const a = document.createElement('a');
+    a.href = url; a.download = 'crosszine.pdf';
+    document.body.append(a); a.click(); a.remove();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  return opened ? 'opened' : 'downloaded';
+}
+async function printZineAsPdf() {
+  if (zinePdfInFlight) return;
+  if (!hasZineSheets()) { nativeWindowPrint?.(); return; }
+  zinePdfInFlight = true;
+  setPrintBusy(true);
+  try {
+    const blob = await buildZinePdfBlob();
+    const pageCount = document.querySelectorAll('.print-side .sheet').length;
+    const how = deliverPdfBlob(blob);
+    setZineStatus(`PDF ${how} (${pageCount} page${pageCount === 1 ? '' : 's'}). Print the PDF at 100% / Actual size, US Letter, duplex flip on long edge. QR codes open each puzzle’s answer key.`);
+  } catch (e) {
+    setZineStatus(`Could not create print PDF: ${e.message}`);
+  } finally {
+    zinePdfInFlight = false;
+    setPrintBusy(false);
+  }
+}
+// Every in-app print path goes through the same fixed-page PDF:
+// the Print button, window.print(), and Ctrl/Cmd+P on the zine page.
+// (A browser menu's Print item cannot be intercepted by any page; the
+// @media print CSS remains only as a same-size fallback for that case.)
+try { window.print = () => { void printZineAsPdf(); }; } catch { /* read-only in some browsers; button + shortcut below still cover it */ }
+document.addEventListener('keydown', event => {
+  if (!event.repeat && (event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'p' && hasZineSheets()) {
+    event.preventDefault();
+    void printZineAsPdf();
+  }
+});
 function renderPanel(panel, puzzle) {
   const isFullPuzzle = panel.dataset.part === 'full';
   const page = element('div', `page${isFullPuzzle ? ' full-puzzle-page' : ''}`);
@@ -304,10 +408,14 @@ async function renderCreate() {
   const heading = element('div');
   heading.append(element('p', 'eyebrow', 'Fresh puzzles · print · fold · solve on paper'));
   heading.append(element('h1', '', 'Generate a CrossZine'));
-  const printButton = element('button', 'button', 'Print zine');
+  // Single print path everywhere: this button, Ctrl/Cmd+P, and window.print()
+  // all build the same fixed-page PDF (Full = 1 page, Mini/Book = 2 pages)
+  // and open/download it, so iOS Safari and desktop produce identical output.
+  const printButton = element('button', 'button', 'Print zine (PDF)');
+  printButton.id = 'print-zine-btn';
   printButton.type = 'button';
   printButton.hidden = true;
-  printButton.addEventListener('click', () => window.print());
+  printButton.addEventListener('click', () => { void printZineAsPdf(); });
   head.append(heading, printButton);
   content.append(head);
   const controls = element('form', 'picker zine-controls');
@@ -382,7 +490,7 @@ async function renderCreate() {
       }
       fitPrintSides();
       fitPrintClues();
-      status.textContent = `Ready: ${puzzles.length} fresh ${ff.size}×${ff.size}. Print duplex, flip on the long edge, 100% scale, default margins. QR codes open each puzzle’s answer key.`;
+      status.textContent = `Ready: ${puzzles.length} fresh ${ff.size}×${ff.size}. “Print zine (PDF)” (or Ctrl/Cmd+P) creates a fixed ${ff.layout === 'single' ? '1' : '2'}-page PDF on every device — print that PDF at 100%, US Letter, duplex flip on long edge. QR codes open each puzzle’s answer key.`;
       printButton.hidden = false;
     } catch (error) {
       status.textContent = error.message;

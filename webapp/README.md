@@ -65,11 +65,15 @@ attribution should be reviewed before public deployment.
 
 ## Print notes
 
-Choose the desired form factor, generate, and use the **Print zine** button.
-Use US Letter portrait, duplex printing, flip on the long edge, 100% scale, and
-leave the browser's margins at their defaults. Preview and test-fold a sheet
-before printing a batch; printers vary in how they handle borderless regions
-and scaling. QR code images are currently requested from the external QR Server
+Choose the desired form factor, generate, and use **Print zine (PDF)**
+(or Ctrl/Cmd+P). Every print path builds the same fixed-page PDF first —
+Full = 1 page, Mini/Book = 2 pages — then opens/downloads it, so iOS
+Safari, desktop browsers, and mobile all produce identical pagination.
+Print that PDF itself (not the web page) at US Letter portrait, duplex,
+flip on the long edge, 100% / Actual size. Preview and test-fold a sheet
+before printing a batch; printers vary in how they handle borderless
+regions and scaling. The `@media print` CSS is only a fallback for the
+browser-menu Print item, which no page can intercept. QR code images are currently requested from the external QR Server
 image API, so QR generation needs an internet connection and sends each
 answer URL to that service.
 
