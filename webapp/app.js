@@ -25,7 +25,10 @@ function shell(content, active = '') {
   const wrap = element('div', `shell${active ? '' : ' home-shell'}`);
   if (active) {
     const header = element('header', 'topbar');
-    header.append(routeLink('/', '✳  CrossZine', 'brand'));
+    header.append(
+      routeLink('/', '✳  CrossZine', 'brand'),
+      element('span', 'topbar-edition', `THE POCKET PUZZLE PAPER  ·  ${active.toUpperCase()}`)
+    );
     wrap.append(header);
   }
   const main = element('main', 'main');
@@ -127,26 +130,73 @@ function renderClueSections(puzzle, interactive, revealClue = () => {}, revealed
   return columns;
 }
 function renderHome() {
-  const content = element('section', 'home-grid');
-  const intro = element('div');
-  intro.append(element('p', 'eyebrow', 'Print a puzzle. Fold a zine.'));
-  const title = element('h1', 'home-title');
-  title.append(element('span', 'brand-mark', '✳'), document.createTextNode('CrossZine'));
-  intro.append(title);
-  intro.append(element('h2', '', 'Crosswords made to fold.'));
-  intro.append(element('p', 'lede', 'Make a pocket-sized crossword zine, solve on paper, then scan a page’s QR code to reveal a tricky clue.'));
-  const actions = element('div', 'answer-tools');
-  actions.append(routeLink('/create', 'Generate a zine', 'button'));
-  const credit = element('p', 'credit');
-  const resigLink = routeLink('https://github.com/jeresig/nyt-crossword', 'John Resig’s NYT crossword archive', 'credit-link');
-  resigLink.target = '_blank';
-  resigLink.rel = 'noreferrer';
-  credit.append(document.createTextNode('Clues adapted from '), resigLink, document.createTextNode(' (1996–2012).'));
-  intro.append(actions, credit);
-  const card = element('div', 'home-card');
-  card.append(renderGrid({ grid: ['##...##', '#.....#', '.......', '...#...', '.......', '#.....#', '##...##'] }));
-  card.append(element('p', '', 'A whole crossword, folded down to pocket size.'));
-  content.append(intro, card);
+  const content = element('section', 'newspaper-home');
+
+  const issueLine = element('div', 'paper-issue-line');
+  issueLine.append(
+    element('span', '', 'VOL. 01  ·  NO. 01'),
+    element('span', 'paper-edition-name', 'THE POCKET PUZZLE EDITION'),
+    element('span', 'paper-price', 'SAMPLE ISSUE  ·  50¢')
+  );
+
+  const masthead = element('header', 'paper-masthead');
+  masthead.append(element('div', 'paper-wordmark', 'CrossZine'), element('p', 'paper-masthead-note', 'Pocket-sized puzzles, ready to print and fold into zines.'));
+
+  const lead = element('section', 'paper-lead');
+  lead.setAttribute('aria-labelledby', 'paper-headline');
+  const story = element('div', 'paper-story');
+  story.append(element('p', 'paper-kicker', 'THE CROSSWORD, REIMAGINED'));
+  story.append(element('h1', '', 'The crossword section, now foldable.'));
+  story.lastElementChild.id = 'paper-headline';
+  story.append(element('p', 'paper-deck', 'Turn fresh crosswords into pocket-sized zines. Print a set, fold it down, and take your next favorite pastime with you.'));
+  const actions = element('div', 'paper-actions');
+  actions.append(routeLink('/create', 'Generate a zine', 'button paper-cta'));
+  story.append(actions);
+
+  const credit = element('p', 'paper-credit');
+  const archiveLink = routeLink('https://github.com/jeresig/nyt-crossword', 'John Resig’s NYT crossword archive', 'credit-link');
+  archiveLink.target = '_blank';
+  archiveLink.rel = 'noreferrer';
+  credit.append(document.createTextNode('Clues adapted from '), archiveLink, document.createTextNode(' (1996–2012).'));
+  story.append(credit);
+
+  const preview = element('aside', 'paper-puzzle');
+  preview.setAttribute('aria-label', 'Sample crossword preview');
+  const previewHead = element('div', 'paper-puzzle-head');
+  previewHead.append(element('span', '', 'PUZZLE No. 01'), element('span', '', 'SAMPLE GRID'));
+  preview.append(previewHead);
+  const gridFrame = element('div', 'paper-grid-frame');
+  gridFrame.append(renderGrid({ grid: ['##...##', '#.....#', '.......', '...#...', '.......', '#.....#', '##...##'] }));
+  preview.append(gridFrame);
+  const previewFoot = element('div', 'paper-puzzle-foot');
+  previewFoot.append(element('span', '', 'A crossword for your coat pocket.'), element('span', '', 'ANSWERS BY QR'));
+  preview.append(previewFoot);
+  lead.append(story, preview);
+
+  const explainer = element('section', 'paper-explainer');
+  explainer.id = 'how-it-works';
+  explainer.setAttribute('aria-labelledby', 'explainer-heading');
+  const explainerHead = element('div', 'paper-explainer-head');
+  explainerHead.append(element('p', 'paper-kicker', 'THE SMALL-PAPER PLAN'));
+  explainerHead.append(element('h2', '', 'From screen to pocket in three easy folds.'));
+  explainerHead.lastElementChild.id = 'explainer-heading';
+  const steps = element('div', 'paper-steps');
+  for (const [number, title, copy] of [
+    ['01', 'Pick your format', 'Choose a mini zine, pocket book, or full-page puzzle.'],
+    ['02', 'Print & fold', 'Get a ready-to-print layout made for paper and pencils.'],
+    ['03', 'Solve anywhere', 'Scan the QR code when you want a nudge—or the answers.']
+  ]) {
+    const step = element('article', 'paper-step');
+    step.append(element('span', 'paper-step-number', number));
+    step.append(element('h3', '', title));
+    step.append(element('p', '', copy));
+    steps.append(step);
+  }
+  explainer.append(explainerHead, steps);
+
+  const colophon = element('footer', 'paper-colophon');
+  colophon.append(element('span', '', 'MADE FOR MARGINS, POCKETS & ZINE TABLES'), element('span', '', 'CROSSZINE  ·  THE PUZZLE EDITION'));
+  content.append(issueLine, masthead, lead, explainer, colophon);
   shell(content);
 }
 async function renderPuzzle(puzzle) {
@@ -280,8 +330,6 @@ async function renderCreate() {
   function renderSidesFromLayout(layout, puzzles) {
     for (const sideLayout of layout.sides) {
       const side = element('section', 'print-side');
-      const labels = sideLayout.panels.flat().map(cell => puzzles[cell.slot - 1]?.label || `#${cell.slot}`);
-      side.append(element('h2', 'side-title', `${sideLayout.label} — ${labels.join(', ')}`));
       const sheet = element('div', `sheet${layout.layoutType === 'full-puzzle-pages' ? ' two-puzzles-per-side' : ''}`);
       sideLayout.panels.forEach(row => row.forEach((cell, columnIndex) => {
         const puzzle = puzzles[cell.slot - 1];
@@ -301,7 +349,6 @@ async function renderCreate() {
   }
   function renderSingleFull(puzzle) {
     const side = element('section', 'print-side');
-    side.append(element('h2', 'side-title', `${puzzle.label} — full page`));
     const sheet = element('div', 'sheet two-puzzles-per-side');
     sheet.style.gridTemplate = 'minmax(0,1fr)/minmax(0,1fr)';
     const panel = element('section', 'panel full-puzzle-panel');
