@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-width:320px}
 button,input{font:inherit}a{color:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.button{min-height:44px}.button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.button{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:white;border:0;border-radius:3px;padding:12px 18px;text-decoration:none;font-weight:600;cursor:pointer;min-height:44px}.button:hover{background:var(--orange)}.button[hidden]{display:none}.button.small{padding:8px 12px;font-size:13px}.button:disabled{opacity:.45;cursor:not-allowed}.page .button{min-height:0}
 
 /* ---------- Layout ---------- */
 button,a,input{touch-action:manipulation}
@@ -18,6 +18,14 @@ button,a,input{touch-action:manipulation}
 .nav{display:flex;gap:22px;font-size:13px}
 .nav a{text-decoration:none}
 .nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin-top:0}
+h1{font:600 clamp(32px,6vw,58px)/.98 'Space Grotesk',sans-serif;letter-spacing:-.065em;margin-bottom:18px}
+h2{font:600 24px 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.eyebrow{text-transform:uppercase;letter-spacing:.15em;font:500 11px 'DM Mono',monospace;color:var(--muted)}
+.lede{max-width:560px;color:#5f5b53;font-size:17px;line-height:1.6}
+.credit{font-size:12px;color:var(--muted);margin-top:14px}
+.credit-link{color:var(--orange);text-decoration:none}
+.credit-link:hover{text-decoration:underline}
 
 /* ---------- Home ---------- */
 .home-grid{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
@@ -93,6 +101,9 @@ button,a,input{touch-action:manipulation}
 .loading{padding:30px}
 .error{padding:14px;background:#ffe4dd;border:1px solid #e8b6a7;color:#762d17}
 .print-only{display:none}
+
+/* ---------- Desktop ---------- */
+@media(min-width:761px){.main{padding:48px 0 80px}.home-grid{grid-template-columns:1.15fr .85fr;gap:64px}.puzzle-layout{grid-template-columns:minmax(280px,.95fr) minmax(300px,1.05fr);gap:clamp(28px,6vw,80px)}.clue-columns{grid-template-columns:1fr 1fr}.zine-head{align-items:flex-end;flex-direction:row;gap:20px}}
 
 /* ---------- Mobile ---------- */
 @media(max-width:760px){
