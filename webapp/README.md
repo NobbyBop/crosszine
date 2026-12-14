@@ -44,9 +44,9 @@ the build and deployment source.
 
 ### Later: custom domain
 
-When ready to switch to `crosszine.nicholasmirigliani.com`:
+When ready to switch to `crosszine.nickmirig.com`:
 
-1. Add `crosszine.nicholasmirigliani.com` as the Pages custom domain in the
+1. Add `crosszine.nickmirig.com` as the Pages custom domain in the
    repository's **Settings → Pages**.
 2. At the DNS provider, create a CNAME from `crosszine` to
    `NobbyBop.github.io` (confirm the account's GitHub Pages host if it differs).
