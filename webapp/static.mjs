@@ -23,18 +23,24 @@ await writeFile(resolve(output, 'puzzle-ids.json'), '[]');
 const htmlPath = resolve(output, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
 html = html.replace('data-base-path="/"', `data-base-path="${basePath}"`)
-  .replaceAll('href="/app.css"', `href="${basePath}app.css"`)
-  .replaceAll('src="/app.js"', `src="${basePath}app.js"`)
   .replace('</head>', `  <link rel="canonical" href="${basePath}">\n</head>`);
 await writeFile(htmlPath, html);
 
 // Clean routes are emitted as folders for GitHub Pages. Query-string QR links
 // use the root index, and unknown routes fall back to the same route-aware app.
+// Asset refs in index.html are relative, so nested route folders step up one
+// level; 404.html is served at arbitrary URLs, so it keeps absolute refs.
+const routeHtml = html
+  .replaceAll('href="app.css"', 'href="../app.css"')
+  .replaceAll('src="app.js"', 'src="../app.js"');
 for (const route of ['create', 'zine', 'generate']) {
   const path = resolve(output, route);
   await mkdir(path, { recursive: true });
-  await cp(htmlPath, resolve(path, 'index.html'));
+  await writeFile(resolve(path, 'index.html'), routeHtml);
 }
-await writeFile(resolve(output, '404.html'), html);
+const notFoundHtml = html
+  .replaceAll('href="app.css"', `href="${basePath}app.css"`)
+  .replaceAll('src="app.js"', `src="${basePath}app.js"`);
+await writeFile(resolve(output, '404.html'), notFoundHtml);
 await writeFile(resolve(output, '.nojekyll'), '');
 console.log(`Built ${output} (base path: ${basePath}).`);

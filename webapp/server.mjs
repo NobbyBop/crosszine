@@ -29,11 +29,18 @@ createServer(async (request, response) => {
     response.end('Bad request');
     return;
   }
+  const asset = pathname.split('/').pop();
+  const webappAssets = new Set(['app.js', 'app.css', 'generate.mjs', 'layout.json', 'layout-two-per-side.json']);
   let file;
   if (pathname === '/' || pathname === '/create' || pathname === '/zine' || pathname === '/generate') {
     file = resolve(webapp, 'index.html');
-  } else if (pathname === '/app.js' || pathname === '/app.css' || pathname.startsWith('/webapp/')) {
-    file = resolve(root, `.${pathname.startsWith('/webapp/') ? pathname : `/webapp${pathname}`}`);
+  } else if (asset === 'clues.json') {
+    file = resolve(root, 'clue-db/clues.json');
+  } else if (webappAssets.has(asset)) {
+    // index.html uses relative asset refs, so /create/app.css must resolve too.
+    file = resolve(webapp, asset);
+  } else if (pathname.startsWith('/webapp/')) {
+    file = resolve(root, `.${pathname}`);
   }
   if (!file || !file.startsWith(root + sep)) {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

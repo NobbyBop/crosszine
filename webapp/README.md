@@ -30,7 +30,9 @@ BASE_PATH=/crosswords/ node webapp/static.mjs
 ```
 
 The generated site is written to `webapp/dist/`. Serve that directory with a
-static HTTP server; do not open `index.html` directly as a `file://` URL.
+static HTTP server (`node webapp/server.mjs` for local dev); opening
+`index.html` as a `file://` URL loads the styles but the clue-bank fetch
+needs HTTP.
 
 ## GitHub Pages
 
