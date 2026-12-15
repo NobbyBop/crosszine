@@ -264,112 +264,195 @@ function fitPrintClues() {
     }
   });
 }
-window.addEventListener('beforeprint', fitPrintClues);
-function loadScriptOnce(src) {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) return resolve();
-    const s = document.createElement('script');
-    s.src = src; s.async = true;
-    let settled = false;
-    const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('Timed out loading the PDF library — check your connection and try again.')); } }, 20000);
-    s.onload = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
-    s.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error('Could not load the PDF library (needs internet for the CDN).')); } };
-    document.head.append(s);
+let titleBeforePrint = '';
+window.addEventListener('beforeprint', () => {
+  fitPrintClues();
+  titleBeforePrint = document.title;
+  document.title = 'Crosszine - Print';
+});
+window.addEventListener('afterprint', () => {
+  if (titleBeforePrint) document.title = titleBeforePrint;
+  titleBeforePrint = '';
+});
+function svgEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
+}
+function svgText(x, y, value, size = 9, weight = 400, anchor = 'start') {
+  return `<text x="${x}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${svgEscape(value)}</text>`;
+}
+function wrapSvgText(text, maxWidth, fontSize) {
+  const words = String(text ?? '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const maxChars = Math.max(1, Math.floor(maxWidth / (fontSize * .52)));
+    const pieces = word.length > maxChars ? word.match(new RegExp(`.{1,${maxChars}}`, 'g')) : [word];
+    pieces.forEach((piece, pieceIndex) => {
+      const candidate = line ? `${line} ${piece}` : piece;
+      if (line && candidate.length * fontSize * .52 > maxWidth) { lines.push(line); line = piece; }
+      else line = candidate;
+      if (pieceIndex < pieces.length - 1) { lines.push(line); line = ''; }
+    });
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+function svgGrid(panel, x, y, width, puzzle) {
+  const rows = [...panel.querySelectorAll('.crossword-grid .cell')];
+  const size = Math.sqrt(rows.length);
+  if (!size) return '';
+  const cell = width / size;
+  const numbers = cellNumbers(puzzle.grid);
+  let out = `<g transform="translate(${x} ${y})">`;
+  puzzle.grid.forEach((row, r) => [...row].forEach((value, c) => {
+    const cx = c * cell, cy = r * cell;
+    out += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" fill="${value === '#' ? '#000' : '#fff'}" stroke="#000" stroke-width=".55"/>`;
+    if (value !== '#' && numbers.has(`${r},${c}`)) out += svgText(cx + 1.3, cy + 5.2, numbers.get(`${r},${c}`), Math.max(3.2, cell * .17));
+  }));
+  return out + '</g>';
+}
+function svgQr(panel, x, y, size) {
+  const img = panel.querySelector('.qr-row img');
+  if (!img) return '';
+  const href = img.currentSrc || img.src;
+  return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${svgEscape(href)}" preserveAspectRatio="none"/>${svgText(x + size + 4, y + size * .55, 'Answer key', 8, 700)}`;
+}
+function svgClueColumns(panel, x, y, width, height) {
+  const columns = [...panel.querySelectorAll('.clue-section')];
+  const gap = 5, colWidth = (width - gap * (columns.length - 1)) / columns.length;
+  let out = '';
+  columns.forEach((section, index) => {
+    const cx = x + index * (colWidth + gap);
+    out += svgText(cx, y + 9, section.querySelector('.clue-heading')?.textContent || '', 8, 700);
+    let cy = y + 15;
+    const items = [...section.querySelectorAll('.answer-entry')];
+    const available = Math.max(1, height - 16);
+    let font = 14;
+    const textItems = items.map(item => ({
+      num: item.querySelector('.clue-number')?.textContent || '',
+      clue: item.querySelector('.clue-text')?.textContent || ''
+    }));
+    const contentHeight = size => textItems.reduce((sum, item) => sum + wrapSvgText(item.clue, colWidth - 13, size).length * size * 1.12 + 1, 0);
+    while (font > 4.5 && contentHeight(font) > available) font = Math.max(4.5, font - .25);
+    const lineHeight = font * 1.12;
+    textItems.forEach(item => {
+      const lines = wrapSvgText(item.clue, colWidth - 13, font);
+      out += svgText(cx, cy + font, item.num, font, 700);
+      lines.forEach((line, lineIndex) => { out += svgText(cx + 13, cy + font + lineIndex * lineHeight, line, font); });
+      cy += Math.max(lineHeight, lines.length * lineHeight) + 1;
+    });
   });
+  return out;
+}
+function svgPuzzlePanel(panel, x, y, width, height, mode = 'full') {
+  const label = panel.dataset.label || '';
+  const number = label.match(/(\d+)$/)?.[1] || '1';
+  const title = `Crossword #${number}`;
+  const grid = panel.__puzzle;
+  let out = `<g transform="translate(${x} ${y})"><rect width="${width}" height="${height}" fill="#fff"/>`;
+  if (mode === 'mini-grid') {
+    const qrSize = Math.min(72, height * .24);
+    const qrGroupWidth = qrSize + 4 + 38;
+    const gridWidth = Math.min(width - 18, height - qrSize - 20);
+    out += svgGrid(panel, (width - gridWidth) / 2, 8, gridWidth, grid);
+    out += svgQr(panel, (width - qrGroupWidth) / 2, height - qrSize - 3, qrSize);
+    out += '</g>'; return out;
+  }
+  if (mode === 'mini-clues') {
+    out += svgText(8, 13, title, 9, 700);
+    out += svgClueColumns(panel, 8, 18, width - 16, height - 24);
+    out += '</g>'; return out;
+  }
+  const top = 8, innerHeight = height - top - 16;
+  const gridX = 10, gridAreaWidth = width * .39;
+  const clueX = gridX + gridAreaWidth + 12, clueWidth = width - clueX - 10;
+  out += svgText(clueX, top + 10, title, 11, 700);
+  out += `<line x1="${clueX}" y1="${top + 14}" x2="${width - 10}" y2="${top + 14}" stroke="#000" stroke-width=".5"/>`;
+  out += svgClueColumns(panel, clueX, top + 18, clueWidth, innerHeight - 18);
+  const qrSize = Math.min(72, gridAreaWidth * .38, innerHeight * .22);
+  const desired = Math.min(gridAreaWidth, innerHeight - qrSize - 12, mode === 'full-page' ? 255 : 190);
+  const gridWidth = Math.min(desired, Math.max(40, gridAreaWidth - 2));
+  const gx = gridX + (gridAreaWidth - gridWidth) / 2;
+  const gy = top + Math.max(2, (innerHeight - gridWidth - qrSize - 7) / 2);
+  out += svgGrid(panel, gx, gy, gridWidth, grid);
+  const qrGroupWidth = qrSize + 4 + 38;
+  out += svgQr(panel, gridX + (gridAreaWidth - qrGroupWidth) / 2, gy + gridWidth + 5, qrSize);
+  out += '</g>'; return out;
+}
+function buildZineSvg() {
+  fitPrintClues();
+  const sheetNodes = [...document.querySelectorAll('.print-side .sheet')];
+  if (!sheetNodes.length) throw new Error('Generate a zine first.');
+  const pageW = 612, pageH = 792, margin = 7.2;
+  const pages = sheetNodes.map(sheet => {
+    const panels = [...sheet.querySelectorAll(':scope > .panel')];
+    const fullBook = sheet.classList.contains('two-puzzles-per-side') && panels.length === 2 && panels.every(p => p.dataset.part === 'full') && panels.some(p => p.classList.contains('rotate-180'));
+    const singleFull = panels.length === 1 && panels[0].dataset.part === 'full' && !panels[0].classList.contains('rotate-180');
+    let out = `<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 ${pageW} ${pageH}" role="img" aria-label="CrossZine printable sheet"><rect width="612" height="792" fill="#fff"/>`;
+    if (singleFull) {
+      const panel = panels[0]; panel.__puzzle = readPanelPuzzle(panel);
+      out += svgPuzzlePanel(panel, margin, margin, pageW - margin * 2, pageH - margin * 2, 'full-page');
+    } else if (fullBook) {
+      const w = pageW - margin * 2, h = (pageH - margin * 2) / 2;
+      panels.forEach((panel, i) => {
+        panel.__puzzle = readPanelPuzzle(panel);
+        const transform = panel.classList.contains('rotate-180') ? `translate(${margin + w} ${margin + i * h + h}) rotate(180)` : `translate(${margin} ${margin + i * h})`;
+        out += `<g transform="${transform}">${svgPuzzlePanel(panel, 0, 0, w, h, 'full')}</g>`;
+      });
+    } else {
+      const rows = 4, cols = 2, w = (pageW - margin * 2) / cols, h = (pageH - margin * 2) / rows;
+      panels.forEach(panel => {
+        panel.__puzzle = readPanelPuzzle(panel);
+        const index = [...sheet.querySelectorAll(':scope > .panel')].indexOf(panel);
+        const row = Math.floor(index / cols), col = index % cols;
+        const x = margin + col * w, y = margin + row * h;
+        if (panel.dataset.part === 'full') {
+          const transform = panel.classList.contains('rotate-180') ? `translate(${x + w} ${y + h}) rotate(180)` : `translate(${x} ${y})`;
+          out += `<g transform="${transform}">${svgPuzzlePanel(panel, 0, 0, w, h, 'full')}</g>`;
+        } else {
+          // Trade each puzzle's grid and clue locations while keeping its panel rotation.
+          const pairedPanel = panels.find(other => other !== panel && other.dataset.label === panel.dataset.label);
+          const sourcePanel = pairedPanel || panel;
+          sourcePanel.__puzzle = readPanelPuzzle(sourcePanel);
+          const sourceMode = sourcePanel.dataset.part === 'grid' ? 'mini-grid' : 'mini-clues';
+          const rot = panel.classList.contains('counterclockwise') ? `translate(${x} ${y + h}) rotate(-90)` : `translate(${x + w} ${y}) rotate(90)`;
+          out += `<g transform="${rot}">${svgPuzzlePanel(sourcePanel, 0, 0, h, w, sourceMode)}</g>`;
+        }
+      });
+    }
+    return out + '</svg>';
+  });
+  return pages.join('\n');
+}
+function readPanelPuzzle(panel) {
+  const grid = [...panel.querySelectorAll('.crossword-grid .cell')];
+  const size = Math.round(Math.sqrt(grid.length));
+  const rows = Array.from({ length: size }, (_, r) => Array.from({ length: size }, (_, c) => grid[r * size + c].classList.contains('black') ? '#' : '.').join(''));
+  const clues = [...panel.querySelectorAll('.clue-section')].map(section => ({
+    direction: section.querySelector('.clue-heading')?.textContent || '',
+    entries: [...section.querySelectorAll('.answer-entry')].map(item => ({ num: item.querySelector('.clue-number')?.textContent || '', clue: item.querySelector('.clue-text')?.textContent || '' }))
+  }));
+  // Preserve actual puzzle letters/grid and clue data from the rendered panel's source model.
+  const puzzle = panel.__sourcePuzzle;
+  if (puzzle) return puzzle;
+  return { grid: rows, across: clues[0]?.entries || [], down: clues[1]?.entries || [] };
 }
 const nativeWindowPrint = window.print ? window.print.bind(window) : null;
-let zinePdfInFlight = false;
+let zineSvgMarkup = '';
 function hasZineSheets() { return !!document.querySelector('.print-side .sheet'); }
-function setZineStatus(message) { const s = document.querySelector('.status'); if (s) s.textContent = message; }
-function setPrintBusy(busy) {
-  const b = document.getElementById('print-zine-btn');
-  if (!b) return;
-  b.disabled = busy;
-  b.textContent = busy ? 'Preparing PDF…' : 'Print zine (PDF)';
+function printZine() {
+  if (!zineSvgMarkup) return;
+  nativeWindowPrint?.();
 }
-async function buildZinePdfBlob() {
-  fitPrintClues();
-  const sides = [...document.querySelectorAll('.print-side .sheet')];
-  if (!sides.length) throw new Error('Generate a zine first.');
-  // Wait for QR images so canvas capture does not taint / miss them.
-  await Promise.all([...document.querySelectorAll('.print-side img')].map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; })));
-  await Promise.all([
-    loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
-    loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
-  ]);
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: 'in', format: 'letter', orientation: 'portrait', compress: true });
-  for (let i = 0; i < sides.length; i++) {
-    const sheet = sides[i];
-    // Clone at true print size (8.5in x 11in @96dpi) without on-screen scale transform.
-    const clone = sheet.cloneNode(true);
-    clone.style.transform = 'none';
-    clone.style.width = '816px';
-    clone.style.height = '1056px';
-    clone.style.flex = 'none';
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:816px;height:1056px;overflow:hidden;background:#fff;';
-    wrap.append(clone);
-    document.body.append(wrap);
-    // Let layout settle. Deliberately NOT requestAnimationFrame: it never
-    // fires while the tab is hidden, which hung generation forever.
-    void clone.offsetHeight;
-    await new Promise(r => setTimeout(r, 50));
-    let canvas;
-    try {
-      canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true, allowTaint: true, logging: false, width: 816, height: 1056 });
-    } finally { wrap.remove(); }
-    const img = canvas.toDataURL('image/jpeg', 0.92);
-    if (i > 0) doc.addPage('letter', 'portrait');
-    doc.addImage(img, 'JPEG', 0, 0, 8.5, 11);
-  }
-  return doc.output('blob');
-}
-// Deliver AFTER generation, while this page is still visible. Do not pre-open
-// a blank tab before building: it steals focus, stalls rendering in this tab
-// (the hang), and navigating an about:blank popup to a blob URL trips
-// Firefox's "may not load or link to file:///" security error.
-function deliverPdfBlob(blob) {
-  const url = URL.createObjectURL(blob);
-  let opened = false;
-  try { opened = !!window.open(url, '_blank'); } catch { opened = false; }
-  if (!opened) {
-    const a = document.createElement('a');
-    a.href = url; a.download = 'crosszine.pdf';
-    document.body.append(a); a.click(); a.remove();
-  }
-  setTimeout(() => URL.revokeObjectURL(url), 120000);
-  return opened ? 'opened' : 'downloaded';
-}
-async function printZineAsPdf() {
-  if (zinePdfInFlight) return;
-  if (!hasZineSheets()) { nativeWindowPrint?.(); return; }
-  zinePdfInFlight = true;
-  setPrintBusy(true);
-  try {
-    const blob = await buildZinePdfBlob();
-    const pageCount = document.querySelectorAll('.print-side .sheet').length;
-    const how = deliverPdfBlob(blob);
-    setZineStatus(`PDF ${how} (${pageCount} page${pageCount === 1 ? '' : 's'}). Print the PDF at 100% / Actual size, US Letter, duplex flip on long edge. QR codes open each puzzle’s answer key.`);
-  } catch (e) {
-    setZineStatus(`Could not create print PDF: ${e.message}`);
-  } finally {
-    zinePdfInFlight = false;
-    setPrintBusy(false);
-  }
-}
-// Every in-app print path goes through the same fixed-page PDF:
-// the Print button, window.print(), and Ctrl/Cmd+P on the zine page.
-// (A browser menu's Print item cannot be intercepted by any page; the
-// @media print CSS remains only as a same-size fallback for that case.)
-try { window.print = () => { void printZineAsPdf(); }; } catch { /* read-only in some browsers; button + shortcut below still cover it */ }
 document.addEventListener('keydown', event => {
   if (!event.repeat && (event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'p' && hasZineSheets()) {
-    event.preventDefault();
-    void printZineAsPdf();
+    // Let the browser's native print command print the identical inline SVG shown below.
+    if (zineSvgMarkup) { event.preventDefault(); nativeWindowPrint?.(); }
   }
 });
 function renderPanel(panel, puzzle) {
+  panel.__sourcePuzzle = puzzle;
+  panel.dataset.label = puzzle.label || puzzle.puzzle;
   const isFullPuzzle = panel.dataset.part === 'full';
   const page = element('div', `page${isFullPuzzle ? ' full-puzzle-page' : ''}`);
   if (isFullPuzzle) {
@@ -408,16 +491,15 @@ async function renderCreate() {
   const heading = element('div');
   heading.append(element('p', 'eyebrow', 'Fresh puzzles · print · fold · solve on paper'));
   heading.append(element('h1', '', 'Generate a CrossZine'));
-  // Single print path everywhere: this button, Ctrl/Cmd+P, and window.print()
-  // all build the same fixed-page PDF (Full = 1 page, Mini/Book = 2 pages)
-  // and open/download it, so iOS Safari and desktop produce identical output.
-  const printButton = element('button', 'button', 'Print zine (PDF)');
+  head.append(heading);
+  content.append(head);
+  // The button opens the vector document; Ctrl/Cmd+P and browser Print use
+  // the identical inline SVG pages and the same fixed Letter page geometry.
+  const printButton = element('button', 'button', 'Print Zine');
   printButton.id = 'print-zine-btn';
   printButton.type = 'button';
   printButton.hidden = true;
-  printButton.addEventListener('click', () => { void printZineAsPdf(); });
-  head.append(heading, printButton);
-  content.append(head);
+  printButton.addEventListener('click', printZine);
   const controls = element('form', 'picker zine-controls');
   const ffLabel = element('label', '', 'Form factor');
   const ffSelect = element('select');
@@ -427,12 +509,14 @@ async function renderCreate() {
   ffLabel.append(ffSelect);
   const composeButton = element('button', 'button small', 'Generate puzzles');
   composeButton.type = 'submit';
-  controls.append(ffLabel, composeButton);
+  controls.append(ffLabel, composeButton, printButton);
   content.append(controls);
   const status = element('p', 'status zine-controls');
   status.setAttribute('role', 'status');
+  status.hidden = true;
   const sides = element('div');
-  content.append(status, sides);
+  const printOutput = element('div', 'print-output');
+  content.append(status, sides, printOutput);
   shell(content, 'Generate');
 
   function renderSidesFromLayout(layout, puzzles) {
@@ -476,7 +560,10 @@ async function renderCreate() {
     composeButton.disabled = true;
     ffSelect.disabled = true;
     printButton.hidden = true;
+    status.hidden = false;
     status.textContent = `Generating ${ff.count} fresh ${ff.size}×${ff.size} puzzle${ff.count > 1 ? 's' : ''}…`;
+    zineSvgMarkup = '';
+    printOutput.replaceChildren();
     sides.replaceChildren();
     try {
       const seed = Math.floor(Math.random() * 1e9);
@@ -488,9 +575,14 @@ async function renderCreate() {
         const layout = await fetch(layoutUrls[ff.layout]).then(r => { if (!r.ok) throw new Error('Could not load zine layout.'); return r.json(); });
         renderSidesFromLayout(layout, puzzles);
       }
+      sides.hidden = false;
       fitPrintSides();
       fitPrintClues();
-      status.textContent = `Ready: ${puzzles.length} fresh ${ff.size}×${ff.size}. “Print zine (PDF)” (or Ctrl/Cmd+P) creates a fixed ${ff.layout === 'single' ? '1' : '2'}-page PDF on every device — print that PDF at 100%, US Letter, duplex flip on long edge. QR codes open each puzzle’s answer key.`;
+      zineSvgMarkup = buildZineSvg();
+      printOutput.innerHTML = zineSvgMarkup;
+      sides.hidden = true;
+      status.textContent = '';
+      status.hidden = true;
       printButton.hidden = false;
     } catch (error) {
       status.textContent = error.message;
@@ -503,7 +595,11 @@ async function renderCreate() {
   ffSelect.addEventListener('change', () => {
     printButton.hidden = true;
     sides.replaceChildren();
+    printOutput.replaceChildren();
+    zineSvgMarkup = '';
+    sides.hidden = true;
     status.textContent = '';
+    status.hidden = true;
   });
 }
 function renderError(error) {

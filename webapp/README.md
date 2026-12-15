@@ -65,17 +65,20 @@ attribution should be reviewed before public deployment.
 
 ## Print notes
 
-Choose the desired form factor, generate, and use **Print zine (PDF)**
-(or Ctrl/Cmd+P). Every print path builds the same fixed-page PDF first —
-Full = 1 page, Mini/Book = 2 pages — then opens/downloads it, so iOS
-Safari, desktop browsers, and mobile all produce identical pagination.
-Print that PDF itself (not the web page) at US Letter portrait, duplex,
-flip on the long edge, 100% / Actual size. Preview and test-fold a sheet
-before printing a batch; printers vary in how they handle borderless
-regions and scaling. The `@media print` CSS is only a fallback for the
-browser-menu Print item, which no page can intercept. QR code images are currently requested from the external QR Server
-image API, so QR generation needs an internet connection and sends each
-answer URL to that service.
+Choose a form factor and generate the puzzles. The generated fixed-size SVG
+pages are shown on the Generate page as a preview. **Print Zine** opens the
+browser's native print dialog for those same SVG pages; Ctrl/Cmd+P and the
+browser's Print command use them too. Full Page is one sheet; Mini and Book
+are two. The SVGs use fixed Letter dimensions and vector text/lines, avoiding
+raster capture and PDF-viewer dependencies.
+
+In the print dialog choose US Letter portrait, Actual Size / 100%, and duplex
+flip on the long edge. Browser print dialogs and physical printers can still
+apply margins or scaling differently, so the web app cannot guarantee
+identical physical output across every device; inspect the preview and test
+fold a sheet before a batch. QR images are still loaded from the external QR
+Server API, so they require internet access and the answer URLs are sent to
+that service.
 
 ## Implementation notes
 

@@ -213,6 +213,7 @@ body{background:#fffefa}
 .picker label{display:grid;gap:5px;font-size:11px;color:var(--muted)}
 .picker input{width:330px;max-width:65vw;padding:9px;border:1px solid var(--line);background:white}
 .picker select{min-height:44px;padding:9px;border:1px solid var(--line);background:#fffdf7;color:var(--ink)}
+.picker #print-zine-btn{margin-left:auto}
 .status{font-size:13px;color:var(--muted);min-height:18px}
 .print-side{margin:0 auto 30px;width:100%;max-width:8.3in}
 .sheet-fit{width:100%;overflow:hidden}
@@ -259,6 +260,7 @@ body{background:#fffefa}
   .picker label{width:100%}
   .picker input,.picker select{width:100%;max-width:none;min-height:44px}
   .picker .button{flex:1}
+  .picker #print-zine-btn{margin-left:0}
   .zine-head>.button{width:100%}
   .topbar{height:auto;min-height:68px;gap:8px;flex-wrap:wrap;padding:10px 0}
   .brand{font-size:17px;white-space:nowrap}
@@ -316,28 +318,20 @@ body{background:#fffefa}
 }
 
 /* ---------- Print ---------- */
+@media screen{
+  .print-output{display:grid;gap:18px;width:min(100%,8.5in);margin:24px auto}
+  .print-output svg{display:block;width:100%;height:auto;aspect-ratio:612/792;background:#fff;box-shadow:0 2px 12px rgba(55,39,19,.18)}
+}
 @media print{
-  @page{size:letter portrait;margin:.1in}*{color:#000!important;background-color:#fff!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  body{background:#fff!important}
-  .topbar,.zine-controls{display:none!important}
-  .main{padding:0}
-  .shell{width:100%;max-width:none}
-  .shell:not(.home-shell){width:100%;max-width:none;min-height:0;padding:0;border:0;box-shadow:none;background:#fff}
-  .shell:not(.home-shell) .main{padding:0}
-  .shell:not(.home-shell) .print-side{padding:0;border:0}
-  .print-side{width:8.3in;height:10.7in;max-width:none;margin:0;overflow:hidden;break-inside:avoid;break-after:page;page-break-after:always}
-  .print-side:last-child{break-after:auto;page-break-after:auto}
-  .sheet-fit{height:100%!important;overflow:visible}
-  .sheet{transform:none!important;width:100%;height:100%;border:0}
-  .panel{overflow:hidden}
-  .page{width:65.0602%;height:153.7037%;padding:3%;font-family:Arial,Helvetica,sans-serif}
-  .full-puzzle-page .crossword-grid{width:min(100%,3.5in)}
-  .full-puzzle-page .qr-row{width:min(100%,3.5in)}
-  .full-puzzle-page .qr-row img{width:72pt;height:72pt}
-  .cell.black{background-color:#000!important}
-  .qr-row{break-inside:avoid}
-  .clue-check{display:none}
-  .page .clue-list li{display:grid}
+  @page{size:letter portrait;margin:0}
+  html,body{width:8.5in!important;margin:0!important;padding:0!important;background:#fff!important}
+  body *{visibility:hidden!important}
+  .print-output,.print-output *{visibility:visible!important}
+  .print-output{display:block!important;position:absolute!important;left:0!important;top:0!important;width:8.5in!important;margin:0!important;padding:0!important}
+  .print-output svg{display:block!important;width:8.5in!important;height:11in!important;break-after:page;page-break-after:always}
+  .print-output svg:last-child{break-after:auto;page-break-after:auto}
+  .print-side,.zine-controls{display:none!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
 /* ---------- Two‑puzzle side layout ---------- */
