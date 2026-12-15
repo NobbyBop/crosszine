@@ -21,7 +21,7 @@ clue-db/   clue bank adapted from John Resig's NYT archive
 
 - [x] **Static webapp** — browser-side puzzle generation and interactive
   answer keys, without a runtime backend.
-- [x] **Zine generator** — `/create` composes fresh puzzles in three print
+- [x] **Zine generator** — `/generate` composes fresh puzzles in three print
   formats and includes QR answer keys.
 - [x] **GitHub Pages workflow** — deploys from `main` using GitHub Actions.
 - [ ] **Physical print validation** — test fold, imposition, and clue
@@ -35,7 +35,7 @@ Start the local development server (Node 18+; no runtime dependencies):
 node webapp/server.mjs
 ```
 
-Open <http://localhost:4173> and visit `/create` to generate a zine. Test-fold
+Open <http://localhost:4173> and visit `/generate` to generate a zine. Test-fold
 one sheet before printing a batch. The deployed site is configured for the
 custom domain; see [`webapp/README.md`](webapp/README.md) for deployment notes.
 

@@ -32,12 +32,17 @@ createServer(async (request, response) => {
   const asset = pathname.split('/').pop();
   const webappAssets = new Set(['app.js', 'app.css', 'generate.mjs', 'layout.json', 'layout-two-per-side.json']);
   let file;
-  if (pathname === '/' || pathname === '/create' || pathname === '/zine' || pathname === '/generate') {
+  if (pathname === '/create' || pathname === '/create/') {
+    response.writeHead(308, { Location: '/generate' });
+    response.end();
+    return;
+  }
+  if (pathname === '/' || pathname === '/zine' || pathname === '/generate' || pathname === '/generate/') {
     file = resolve(webapp, 'index.html');
   } else if (asset === 'clues.json') {
     file = resolve(root, 'clue-db/clues.json');
   } else if (webappAssets.has(asset)) {
-    // index.html uses relative asset refs, so /create/app.css must resolve too.
+    // index.html uses relative asset refs, so nested routes resolve assets too.
     file = resolve(webapp, asset);
   } else if (pathname.startsWith('/webapp/')) {
     file = resolve(root, `.${pathname}`);

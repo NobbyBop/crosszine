@@ -33,11 +33,15 @@ await writeFile(htmlPath, html);
 const routeHtml = html
   .replaceAll('href="app.css"', 'href="../app.css"')
   .replaceAll('src="app.js"', 'src="../app.js"');
-for (const route of ['create', 'zine', 'generate']) {
+for (const route of ['zine', 'generate']) {
   const path = resolve(output, route);
   await mkdir(path, { recursive: true });
   await writeFile(resolve(path, 'index.html'), routeHtml);
 }
+// Preserve old links, but make /create canonicalize to /generate.
+const legacyCreate = resolve(output, 'create');
+await mkdir(legacyCreate, { recursive: true });
+await writeFile(resolve(legacyCreate, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../generate/"><link rel="canonical" href="../generate/"><title>Redirecting…</title></head><body><p>Moved to <a href="../generate/">/generate</a>.</p><script>location.replace('../generate/' + location.search + location.hash)</script></body></html>`);
 const notFoundHtml = html
   .replaceAll('href="app.css"', `href="${basePath}app.css"`)
   .replaceAll('src="app.js"', `src="${basePath}app.js"`);

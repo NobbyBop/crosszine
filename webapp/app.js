@@ -150,7 +150,7 @@ function renderHome() {
   story.lastElementChild.id = 'paper-headline';
   story.append(element('p', 'paper-deck', 'Turn fresh crosswords into pocket-sized zines. Print a set, fold it down, and take your next favorite pastime with you.'));
   const actions = element('div', 'paper-actions');
-  actions.append(routeLink('/create', 'Generate a zine', 'button paper-cta'));
+  actions.append(routeLink('/generate', 'Generate a zine', 'button paper-cta'));
   story.append(actions);
 
   const credit = element('p', 'paper-credit');
@@ -607,7 +607,7 @@ function renderError(error) {
   content.append(element('p', 'eyebrow', 'Something went wrong'));
   content.append(element('h1', '', 'Puzzle unavailable'));
   content.append(element('p', 'error', error.message));
-  content.append(routeLink('/create', 'Generate a zine', 'button'));
+  content.append(routeLink('/generate', 'Generate a zine', 'button'));
   shell(content, 'Puzzle unavailable');
 }
 async function loadClueBank() {
@@ -732,7 +732,11 @@ function start() {
   const basePath = baseUrl.pathname.replace(/\/$/, '');
   const relativePath = path.slice(basePath.length).replace(/^\//, '');
   const parts = relativePath.split('/').filter(Boolean).map(decodeURIComponent);
-  if (parts[0] === 'create' || parts[0] === 'zine' || parts[0] === 'generate') {
+  if (parts[0] === 'create') {
+    location.replace(routeUrl('/generate'));
+    return;
+  }
+  if (parts[0] === 'zine' || parts[0] === 'generate') {
     renderCreate();
     return;
   }
